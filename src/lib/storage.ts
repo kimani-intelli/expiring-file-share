@@ -1,0 +1,92 @@
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  HeadObjectCommand,
+  NotFound,
+  S3Client,
+} from "@aws-sdk/client-s3";
+import { createPresignedPost } from "@aws-sdk/s3-presigned-post";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { requireEnv } from "./env";
+import { MAX_FILE_BYTES } from "./file-rules";
+
+const UPLOAD_SECONDS = 10 * 60;
+const DOWNLOAD_SECONDS = 60;
+
+let client: S3Client | undefined;
+
+function getClient(): S3Client {
+  client ??= new S3Client({
+    endpoint: requireEnv("ENDPOINT"),
+    region: requireEnv("REGION"),
+    credentials: {
+      accessKeyId: requireEnv("ACCESS_KEY_ID"),
+      secretAccessKey: requireEnv("SECRET_ACCESS_KEY"),
+    },
+  });
+  return client;
+}
+
+/** The user ID comes from the session, so nobody can aim at another folder. */
+export function getStoragePath(userId: string, fileId: string): string {
+  return `${userId}/${fileId}`;
+}
+
+export interface UploadTarget {
+  url: string;
+  fields: Record<string, string>;
+}
+
+/** The bucket itself refuses an upload that breaks these conditions. */
+export function createUploadTarget(path: string, mimeType: string): Promise<UploadTarget> {
+  return createPresignedPost(getClient(), {
+    Bucket: requireEnv("BUCKET"),
+    Key: path,
+    Fields: { "Content-Type": mimeType },
+    Conditions: [
+      ["content-length-range", 1, MAX_FILE_BYTES],
+      ["eq", "$Content-Type", mimeType],
+    ],
+    Expires: UPLOAD_SECONDS,
+  });
+}
+
+/** Returns the size of a stored file, or null if it was never uploaded. */
+export async function getStoredSize(path: string): Promise<number | null> {
+  try {
+    const { ContentLength } = await getClient().send(
+      new HeadObjectCommand({ Bucket: requireEnv("BUCKET"), Key: path }),
+    );
+    return ContentLength ?? null;
+  } catch (error) {
+    if (error instanceof NotFound) return null;
+    throw error;
+  }
+}
+
+export function createDownloadUrl(path: string, fileName: string): Promise<string> {
+  return getSignedUrl(
+    getClient(),
+    new GetObjectCommand({
+      Bucket: requireEnv("BUCKET"),
+      Key: path,
+      ResponseContentDisposition: getContentDisposition(fileName),
+    }),
+    { expiresIn: DOWNLOAD_SECONDS },
+  );
+}
+
+export async function removeStoredFile(path: string): Promise<void> {
+  await getClient().send(
+    new DeleteObjectCommand({ Bucket: requireEnv("BUCKET"), Key: path }),
+  );
+}
+
+/** Always downloads, never opens in the browser. Supports non-English names. */
+export function getContentDisposition(fileName: string): string {
+  const encoded = encodeURIComponent(fileName).replace(
+    /['()*]/g,
+    (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+  return `attachment; filename*=UTF-8''${encoded}`;
+}
