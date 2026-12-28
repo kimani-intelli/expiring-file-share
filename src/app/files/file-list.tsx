@@ -16,6 +16,15 @@ export function FileList({ files }: { files: StoredFile[] }) {
               {formatBytes(file.sizeBytes)}, uploaded {dateFormat.format(file.createdAt)}
             </p>
           </div>
+          <div className="flex items-center gap-4">
+            <a
+              href={`/files/${file.id}/download`}
+              aria-label={`Download ${file.name}`}
+              className="underline"
+            >
+              Download
+            </a>
+          </div>
         </li>
       ))}
     </ul>
