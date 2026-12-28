@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "db:setup": "node --env-file=.env.local scripts/setup-db.mjs",
+    "bucket:setup": "node --env-file=.env.local scripts/setup-bucket.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1197.0",
