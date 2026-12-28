@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
+import { SiteHeader } from "@/components/site-header";
 import { routes } from "@/lib/routes";
 import "./globals.css";
 
@@ -19,6 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           signUpFallbackRedirectUrl={routes.files}
           afterSignOutUrl={routes.home}
         >
+          <SiteHeader />
           {children}
         </ClerkProvider>
       </body>
