@@ -1,5 +1,6 @@
 import { formatBytes } from "@/lib/file-rules";
 import type { StoredFile } from "@/lib/files";
+import { DeleteButton } from "./delete-button";
 
 const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
 
@@ -24,6 +25,7 @@ export function FileList({ files }: { files: StoredFile[] }) {
             >
               Download
             </a>
+            <DeleteButton fileId={file.id} fileName={file.name} />
           </div>
         </li>
       ))}

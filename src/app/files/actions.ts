@@ -3,14 +3,15 @@
 import { randomUUID } from "node:crypto";
 import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
-import { db } from "@/lib/db";
+import { db, withTransaction } from "@/lib/db";
 import { checkFile } from "@/lib/file-rules";
-import { isFileId, saveFile } from "@/lib/files";
+import { deleteFile, isFileId, saveFile } from "@/lib/files";
 import { routes } from "@/lib/routes";
 import {
   createUploadTarget,
   getStoragePath,
   getStoredSize,
+  removeStoredFile,
   type UploadTarget,
 } from "@/lib/storage";
 
@@ -57,4 +58,18 @@ export async function finishUpload(input: {
   });
   revalidatePath(routes.files);
   return { ok: true };
+}
+
+export async function removeFile(fileId: string): Promise<Result> {
+  const { userId } = await auth.protect();
+
+  // If the bucket can't delete the file, the row comes back so the user can retry.
+  const removed = await withTransaction(async (tx) => {
+    const storagePath = await deleteFile(tx, userId, fileId);
+    if (storagePath) await removeStoredFile(storagePath);
+    return storagePath !== null;
+  });
+
+  revalidatePath(routes.files);
+  return removed ? { ok: true } : { ok: false, error: "File not found." };
 }
