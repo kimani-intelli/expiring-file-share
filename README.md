@@ -40,7 +40,7 @@ Next.js, TypeScript, Tailwind CSS, Clerk, Railway Postgres, a Railway storage bu
 
 ## Run it locally
 
-You need Node.js 22 or newer, a [Clerk](https://dashboard.clerk.com) application with email and password turned on, and a [Railway](https://railway.com) project with Postgres and a storage bucket.
+You need Node.js 22 or newer, a [Clerk](https://dashboard.clerk.com) application with email and password, Google and Apple turned on, and a [Railway](https://railway.com) project with Postgres and a storage bucket.
 
 1. Install packages: `npm install`.
 2. Copy `.env.example` to `.env.local` and fill in every value.
