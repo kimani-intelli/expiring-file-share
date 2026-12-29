@@ -9,10 +9,10 @@ Upload a private file and share it with a link that expires after 1 hour, 24 hou
 | Project setup, database schema and link expiry rules | Built |
 | Sign-in, sign-up and a protected files page | Built |
 | Upload, list, download and delete files | Built |
-| Create, open and turn off share links | Not started |
+| Create, open and turn off share links | Built |
 | Live site | Not started |
 
-## How it will work
+## How it works
 
 ```mermaid
 sequenceDiagram
@@ -28,6 +28,9 @@ sequenceDiagram
     A->>D: Save token and expiry time
     V->>A: Open link
     A->>D: Is it active?
+    A-->>V: Show the file name and a download button
+    V->>A: Click download
+    A->>D: Is it still active?
     A-->>V: Redirect to a 60-second download URL
     V->>B: Download file
 ```
