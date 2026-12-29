@@ -5,7 +5,7 @@ import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { db, withTransaction } from "@/lib/db";
 import { checkFile } from "@/lib/file-rules";
-import { deleteFile, isFileId, saveFile } from "@/lib/files";
+import { deleteFile, isUuid, saveFile } from "@/lib/files";
 import { routes } from "@/lib/routes";
 import {
   createUploadTarget,
@@ -38,7 +38,7 @@ export async function finishUpload(input: {
   name: string;
 }): Promise<Result> {
   const { userId } = await auth.protect();
-  if (!isFileId(input?.fileId)) return { ok: false, error: "Upload not found." };
+  if (!isUuid(input?.fileId)) return { ok: false, error: "Upload not found." };
 
   // Ask the bucket for the size instead of trusting the browser.
   const storagePath = getStoragePath(userId, input.fileId);

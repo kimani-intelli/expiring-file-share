@@ -29,7 +29,7 @@ const COLUMNS = `
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
-export function isFileId(value: unknown): value is string {
+export function isUuid(value: unknown): value is string {
   return typeof value === "string" && UUID.test(value);
 }
 
@@ -46,7 +46,7 @@ export async function getFile(
   userId: string,
   id: string,
 ): Promise<StoredFile | null> {
-  if (!isFileId(id)) return null;
+  if (!isUuid(id)) return null;
   const { rows } = await db.query<StoredFile>(
     `select ${COLUMNS} from files where user_id = $1 and id = $2`,
     [userId, id],
@@ -70,7 +70,7 @@ export async function deleteFile(
   userId: string,
   id: string,
 ): Promise<string | null> {
-  if (!isFileId(id)) return null;
+  if (!isUuid(id)) return null;
   const { rows } = await db.query<{ storagePath: string }>(
     `delete from files where user_id = $1 and id = $2
      returning storage_path as "storagePath"`,
