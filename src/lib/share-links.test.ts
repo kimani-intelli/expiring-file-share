@@ -4,6 +4,7 @@ import {
   getExpiry,
   getLinkStatus,
   isLinkLifetime,
+  isLinkToken,
 } from "./share-links";
 
 const now = new Date("2027-01-01T12:00:00Z");
@@ -45,5 +46,6 @@ describe("createLinkToken", () => {
     const first = createLinkToken();
     expect(first).toMatch(/^[\w-]{43}$/);
     expect(createLinkToken()).not.toBe(first);
+    expect(isLinkToken(first)).toBe(true);
   });
 });

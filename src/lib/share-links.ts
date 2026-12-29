@@ -36,3 +36,7 @@ export function getLinkStatus(
 export function createLinkToken(): string {
   return randomBytes(32).toString("base64url");
 }
+
+export function isLinkToken(value: string): boolean {
+  return /^[\w-]{43}$/.test(value);
+}
