@@ -23,7 +23,13 @@ await client.send(
     Bucket: process.env.BUCKET,
     CORSConfiguration: {
       CORSRules: [
-        { AllowedMethods: ["POST"], AllowedOrigins: allowedOrigins, AllowedHeaders: ["*"] },
+        {
+          AllowedMethods: ["POST"],
+          AllowedOrigins: allowedOrigins,
+          AllowedHeaders: ["*"],
+          // Railway rejects a rule without this. Browsers cache the answer for an hour.
+          MaxAgeSeconds: 3600,
+        },
       ],
     },
   }),
