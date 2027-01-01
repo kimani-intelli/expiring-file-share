@@ -5,8 +5,10 @@ import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { db, withTransaction } from "@/lib/db";
 import { checkFile } from "@/lib/file-rules";
-import { deleteFile, isFileId, saveFile } from "@/lib/files";
+import { deleteFile, isUuid, saveFile } from "@/lib/files";
+import { createLink, revokeLink } from "@/lib/links";
 import { routes } from "@/lib/routes";
+import { createLinkToken, getExpiry, isLinkLifetime } from "@/lib/share-links";
 import {
   createUploadTarget,
   getStoragePath,
@@ -38,7 +40,7 @@ export async function finishUpload(input: {
   name: string;
 }): Promise<Result> {
   const { userId } = await auth.protect();
-  if (!isFileId(input?.fileId)) return { ok: false, error: "Upload not found." };
+  if (!isUuid(input?.fileId)) return { ok: false, error: "Upload not found." };
 
   // Ask the bucket for the size instead of trusting the browser.
   const storagePath = getStoragePath(userId, input.fileId);
@@ -72,4 +74,32 @@ export async function removeFile(fileId: string): Promise<Result> {
 
   revalidatePath(routes.files);
   return removed ? { ok: true } : { ok: false, error: "File not found." };
+}
+
+export async function shareFile(input: {
+  fileId: string;
+  lifetime: string;
+}): Promise<Result<{ token: string }>> {
+  const { userId } = await auth.protect();
+  if (!isLinkLifetime(input?.lifetime)) {
+    return { ok: false, error: "Choose how long the link should last." };
+  }
+
+  const token = createLinkToken();
+  const created = await createLink(db, userId, {
+    fileId: input.fileId,
+    token,
+    expiresAt: getExpiry(input.lifetime, new Date()),
+  });
+  if (!created) return { ok: false, error: "File not found." };
+
+  revalidatePath(routes.files);
+  return { ok: true, token };
+}
+
+export async function turnOffLink(linkId: string): Promise<Result> {
+  const { userId } = await auth.protect();
+  const turnedOff = await revokeLink(db, userId, linkId);
+  revalidatePath(routes.files);
+  return turnedOff ? { ok: true } : { ok: false, error: "Link not found." };
 }
