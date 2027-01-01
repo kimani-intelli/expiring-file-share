@@ -11,6 +11,7 @@ Upload a private file and share it with a link that expires after 1 hour, 24 hou
 | Upload, list, download and delete files | Built |
 | Create, open and turn off share links | Built |
 | Storage limit of 500 MB per user | Built |
+| Delete a user's files when their account is deleted | Built |
 | Live site | Not started |
 
 ## How it works
@@ -47,12 +48,20 @@ Next.js, TypeScript, Tailwind CSS, Clerk, Railway Postgres, a Railway storage bu
 You need Node.js 22 or newer, a [Clerk](https://dashboard.clerk.com) application with email and password, Google and Apple turned on, and a [Railway](https://railway.com) project with Postgres and a storage bucket.
 
 1. Install packages: `npm install`.
-2. Copy `.env.example` to `.env.local` and fill in every value.
+2. Copy `.env.example` to `.env.local` and fill in every value. You can leave out the webhook secret on your own computer.
 3. Create the tables: `npm run db:setup`. Run it again after any change to `db/schema.sql`. It only adds missing tables.
 4. Allow uploads from your computer: `npm run bucket:setup`.
 5. Start the app: `npm run dev`, then open http://localhost:3000.
 
 For a live site, run `npm run bucket:setup -- https://your-site.com` with the live bucket's settings.
+
+### Delete files with the account
+
+Clerk tells the app when an account is deleted. On each deployed site:
+
+1. In the Clerk dashboard, open **Webhooks** and add an endpoint: `https://your-site.com/api/webhooks/clerk`.
+2. Subscribe it to `user.deleted` only.
+3. Copy its signing secret into `CLERK_WEBHOOK_SIGNING_SECRET` on the host.
 
 ## Checks
 
