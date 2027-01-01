@@ -10,6 +10,7 @@ Upload a private file and share it with a link that expires after 1 hour, 24 hou
 | Sign-in, sign-up and a protected files page | Built |
 | Upload, list, download and delete files | Built |
 | Create, open and turn off share links | Built |
+| Storage limit of 500 MB per user | Built |
 | Live site | Not started |
 
 ## How it works
@@ -47,7 +48,7 @@ You need Node.js 22 or newer, a [Clerk](https://dashboard.clerk.com) application
 
 1. Install packages: `npm install`.
 2. Copy `.env.example` to `.env.local` and fill in every value.
-3. Create the tables: `npm run db:setup`.
+3. Create the tables: `npm run db:setup`. Run it again after any change to `db/schema.sql`. It only adds missing tables.
 4. Allow uploads from your computer: `npm run bucket:setup`.
 5. Start the app: `npm run dev`, then open http://localhost:3000.
 
