@@ -7,7 +7,7 @@ Upload a private file and share it with a link that expires after 1 hour, 24 hou
 | Area | Status |
 | --- | --- |
 | Project setup, database schema and link expiry rules | Built |
-| Sign-in | Not started |
+| Sign-in, sign-up and a protected files page | Built |
 | Upload, list, download and delete files | Not started |
 | Create, open and turn off share links | Not started |
 | Live site | Not started |
@@ -40,14 +40,13 @@ Next.js, TypeScript, Tailwind CSS, Clerk, Railway Postgres, a Railway storage bu
 
 ## Run it locally
 
-You need Node.js 22 or newer.
+You need Node.js 22 or newer and a [Clerk](https://dashboard.clerk.com) application with email and password turned on.
 
-```bash
-npm install
-npm run dev
-```
+1. Install packages: `npm install`.
+2. Copy `.env.example` to `.env.local` and add the two Clerk development keys. The database and bucket settings are not used yet.
+3. Start the app: `npm run dev`, then open http://localhost:3000.
 
-Then open http://localhost:3000. The current version needs no keys. Once sign-in and uploads are added, copy `.env.example` to `.env.local` and fill it in, then create the tables:
+To create the tables in a Postgres database:
 
 ```bash
 psql "$DATABASE_URL" -f db/schema.sql
