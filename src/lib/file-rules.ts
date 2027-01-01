@@ -1,4 +1,5 @@
 export const MAX_FILE_BYTES = 50 * 1024 * 1024;
+export const MAX_USER_BYTES = 500 * 1024 * 1024;
 
 // The type comes from the file name, because browsers report different types
 // for the same file. HTML and SVG are left out because they can run scripts.

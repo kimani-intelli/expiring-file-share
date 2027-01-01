@@ -27,3 +27,14 @@ create table if not exists share_links (
 );
 
 create index if not exists share_links_file_id_idx on share_links (file_id);
+
+-- Space set aside for uploads that have started but are not in files yet.
+-- Without this, someone could start many uploads at once and pass the limit.
+create table if not exists uploads (
+  id         uuid primary key,
+  user_id    text not null,
+  size_bytes bigint not null check (size_bytes > 0 and size_bytes <= 52428800),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists uploads_user_id_idx on uploads (user_id);
