@@ -1,15 +1,21 @@
 import type { Metadata } from "next";
 import { auth } from "@clerk/nextjs/server";
+import { db } from "@/lib/db";
+import { listFiles } from "@/lib/files";
+import { FileList } from "./file-list";
+import { UploadForm } from "./upload-form";
 
 export const metadata: Metadata = { title: "My files | Expiring File Share" };
 
 export default async function FilesPage() {
-  await auth.protect();
+  const { userId } = await auth.protect();
+  const files = await listFiles(db, userId);
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-12">
+    <main className="mx-auto max-w-4xl space-y-8 px-6 py-12">
       <h1 className="text-2xl font-semibold">My files</h1>
-      <p className="mt-4">You have no files yet.</p>
+      <UploadForm />
+      <FileList files={files} />
     </main>
   );
 }
