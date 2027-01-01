@@ -8,7 +8,6 @@ import {
 import { createPresignedPost } from "@aws-sdk/s3-presigned-post";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { requireEnv } from "./env";
-import { MAX_FILE_BYTES } from "./file-rules";
 
 const UPLOAD_SECONDS = 10 * 60;
 const DOWNLOAD_SECONDS = 60;
@@ -38,13 +37,17 @@ export interface UploadTarget {
 }
 
 /** The bucket itself refuses an upload that breaks these conditions. */
-export function createUploadTarget(path: string, mimeType: string): Promise<UploadTarget> {
+export function createUploadTarget(
+  path: string,
+  mimeType: string,
+  sizeBytes: number,
+): Promise<UploadTarget> {
   return createPresignedPost(getClient(), {
     Bucket: requireEnv("BUCKET"),
     Key: path,
     Fields: { "Content-Type": mimeType },
     Conditions: [
-      ["content-length-range", 1, MAX_FILE_BYTES],
+      ["content-length-range", sizeBytes, sizeBytes],
       ["eq", "$Content-Type", mimeType],
     ],
     Expires: UPLOAD_SECONDS,
