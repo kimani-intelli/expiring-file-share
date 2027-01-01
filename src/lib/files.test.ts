@@ -1,7 +1,16 @@
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { deleteFile, getFile, listFiles, saveFile, type NewFile } from "./files";
+import {
+  deleteAllFiles,
+  deleteFile,
+  getFile,
+  listFiles,
+  saveFile,
+  type NewFile,
+} from "./files";
+import { createLink, findSharedFile } from "./links";
+import { getStorageUsed, reserveUpload } from "./uploads";
 
 // PGlite is Postgres running in memory, so these tests use the real schema.
 const db = new PGlite();
@@ -56,4 +65,20 @@ describe("another user", () => {
 it("treats a malformed ID as a missing file", async () => {
   expect(await getFile(db, file.userId, "not-an-id")).toBeNull();
   expect(await deleteFile(db, file.userId, "not-an-id")).toBeNull();
+});
+
+it("deletes one user's files, links and uploads, and nobody else's", async () => {
+  const id = (n: number) => `22222222-2222-4222-8222-22222222222${n}`;
+  const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+  const other = { ...file, id: id(1), userId: "user_other", storagePath: "user_other/1" };
+
+  await createLink(db, file.userId, { fileId: file.id, token: "a-token", expiresAt });
+  await db.transaction((tx) => reserveUpload(tx, file.userId, id(2), 100));
+  await saveFile(db, other);
+
+  await db.transaction((tx) => deleteAllFiles(tx, file.userId));
+
+  expect(await getStorageUsed(db, file.userId)).toBe(0);
+  expect(await findSharedFile(db, "a-token")).toBeNull();
+  expect(await listFiles(db, other.userId)).toHaveLength(1);
 });

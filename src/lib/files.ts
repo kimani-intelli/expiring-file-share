@@ -78,3 +78,9 @@ export async function deleteFile(
   );
   return rows[0]?.storagePath ?? null;
 }
+
+/** Removes everything saved for a user. Their share links go with the files. */
+export async function deleteAllFiles(tx: Queryable, userId: string): Promise<void> {
+  await tx.query("delete from files where user_id = $1", [userId]);
+  await tx.query("delete from uploads where user_id = $1", [userId]);
+}
