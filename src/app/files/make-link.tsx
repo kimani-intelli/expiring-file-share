@@ -2,8 +2,9 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { canView } from "@/lib/file-rules";
-import { getExpiry, parseLifetime, PRESETS, UNITS, type UnitName } from "@/lib/lifetimes";
+import { getExpiry, parseLifetime, PRESETS, type UnitName } from "@/lib/lifetimes";
 import { useNow } from "@/lib/use-now";
+import { TimeInput } from "./time-input";
 
 const endFormat: Intl.DateTimeFormatOptions = {
   weekday: "short",
@@ -84,31 +85,15 @@ export function MakeLink({
       <div id={`${id}-custom`} className="unfold" data-open={isCustom} inert={!isCustom}>
         <form onSubmit={submit} noValidate>
           <div className="custom-time">
-            <input
+            <TimeInput
               ref={amountRef}
-              type="number"
-              inputMode="decimal"
-              min={1}
-              step="any"
-              value={amount}
-              onChange={(event) => setAmount(event.target.value)}
-              aria-label="How long"
-              aria-invalid={minutes === null}
-              aria-describedby={`${id}-end`}
-              className="field-dark w-20 tabular-nums"
+              amount={amount}
+              unit={unit}
+              isValid={minutes !== null}
+              describedBy={`${id}-end`}
+              onAmountChange={setAmount}
+              onUnitChange={setUnit}
             />
-            <select
-              value={unit}
-              onChange={(event) => setUnit(event.target.value as UnitName)}
-              aria-label="Unit of time"
-              className="field-dark"
-            >
-              {UNITS.map(({ name }) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
             <button
               type="submit"
               disabled={making !== null}
