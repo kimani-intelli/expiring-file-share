@@ -5,7 +5,7 @@ import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { db, withTransaction } from "@/lib/db";
 import { checkFile } from "@/lib/file-rules";
-import { deleteFile, isUuid, saveFile } from "@/lib/files";
+import { deleteFile, getFile, isUuid, saveFile } from "@/lib/files";
 import { createLink, revokeLink } from "@/lib/links";
 import { routes } from "@/lib/routes";
 import { createLinkToken, getExpiry, isLinkLifetime } from "@/lib/share-links";
@@ -16,6 +16,11 @@ import {
   removeStoredFile,
   type UploadTarget,
 } from "@/lib/storage";
+import {
+  claimUpload,
+  listAbandonedUploads,
+  reserveUpload,
+} from "@/lib/uploads";
 
 type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
@@ -26,11 +31,23 @@ export async function prepareUpload(input: {
 }): Promise<Result<{ fileId: string; target: UploadTarget }>> {
   const { userId } = await auth.protect();
 
-  const check = checkFile({ name: String(input?.name ?? ""), size: Number(input?.size) });
+  const size = Number(input?.size);
+  const check = checkFile({ name: String(input?.name ?? ""), size });
   if (!check.ok) return check;
 
+  await clearAbandonedUploads(userId);
+
   const fileId = randomUUID();
-  const target = await createUploadTarget(getStoragePath(userId, fileId), check.mimeType);
+  const reserved = await withTransaction((tx) => reserveUpload(tx, userId, fileId, size));
+  if (!reserved) {
+    return { ok: false, error: "You don't have enough storage left for this file." };
+  }
+
+  const target = await createUploadTarget(
+    getStoragePath(userId, fileId),
+    check.mimeType,
+    size,
+  );
   return { ok: true, fileId, target };
 }
 
@@ -50,16 +67,37 @@ export async function finishUpload(input: {
   const check = checkFile({ name: String(input.name ?? ""), size });
   if (!check.ok) return check;
 
-  await saveFile(db, {
-    id: input.fileId,
-    userId,
-    name: check.name,
-    storagePath,
-    sizeBytes: size,
-    mimeType: check.mimeType,
+  const saved = await withTransaction(async (tx) => {
+    // No reservation means it was already saved, or was cleared as abandoned.
+    if (!(await claimUpload(tx, userId, input.fileId))) {
+      return (await getFile(tx, userId, input.fileId)) !== null;
+    }
+    await saveFile(tx, {
+      id: input.fileId,
+      userId,
+      name: check.name,
+      storagePath,
+      sizeBytes: size,
+      mimeType: check.mimeType,
+    });
+    return true;
   });
+  if (!saved) return { ok: false, error: "Upload not found." };
+
   revalidatePath(routes.files);
   return { ok: true };
+}
+
+/** Frees the space held by uploads that were started but never finished. */
+async function clearAbandonedUploads(userId: string): Promise<void> {
+  for (const fileId of await listAbandonedUploads(db, userId)) {
+    // Claiming first means an upload that finishes now is kept, not deleted.
+    await withTransaction(async (tx) => {
+      if (await claimUpload(tx, userId, fileId)) {
+        await removeStoredFile(getStoragePath(userId, fileId));
+      }
+    });
+  }
 }
 
 export async function removeFile(fileId: string): Promise<Result> {

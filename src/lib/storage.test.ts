@@ -10,11 +10,11 @@ beforeAll(() => {
 });
 
 describe("createUploadTarget", () => {
-  it("signs the path, type and size limit into the upload", async () => {
-    const { fields } = await createUploadTarget("user_1/file_1", "application/pdf");
+  it("signs the path, type and exact size into the upload", async () => {
+    const { fields } = await createUploadTarget("user_1/file_1", "application/pdf", 2048);
     const policy = JSON.parse(Buffer.from(fields.Policy, "base64").toString());
 
-    expect(policy.conditions).toContainEqual(["content-length-range", 1, 52428800]);
+    expect(policy.conditions).toContainEqual(["content-length-range", 2048, 2048]);
     expect(policy.conditions).toContainEqual(["eq", "$Content-Type", "application/pdf"]);
     expect(policy.conditions).toContainEqual({ key: "user_1/file_1" });
   });

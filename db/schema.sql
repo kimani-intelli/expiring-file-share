@@ -1,5 +1,7 @@
+-- Safe to run again: it only adds what is missing.
+
 -- user_id is the Clerk user ID. Clerk owns the accounts, so there is no users table.
-create table files (
+create table if not exists files (
   id           uuid primary key default gen_random_uuid(),
   user_id      text not null,
   name         text not null check (length(trim(name)) > 0),
@@ -9,10 +11,10 @@ create table files (
   created_at   timestamptz not null default now()
 );
 
-create index files_user_id_created_at_idx on files (user_id, created_at desc);
+create index if not exists files_user_id_created_at_idx on files (user_id, created_at desc);
 
 -- expires_at is required, so the database itself refuses a link that never expires.
-create table share_links (
+create table if not exists share_links (
   id         uuid primary key default gen_random_uuid(),
   file_id    uuid not null references files (id) on delete cascade,
   token      text not null unique,
@@ -24,4 +26,15 @@ create table share_links (
     check (expires_at <= created_at + interval '7 days 1 minute')
 );
 
-create index share_links_file_id_idx on share_links (file_id);
+create index if not exists share_links_file_id_idx on share_links (file_id);
+
+-- Space set aside for uploads that have started but are not in files yet.
+-- Without this, someone could start many uploads at once and pass the limit.
+create table if not exists uploads (
+  id         uuid primary key,
+  user_id    text not null,
+  size_bytes bigint not null check (size_bytes > 0 and size_bytes <= 52428800),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists uploads_user_id_idx on uploads (user_id);
