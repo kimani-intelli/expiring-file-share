@@ -89,7 +89,11 @@ export const GRAIN_VERTEX = `
       vec2 start = uFrom.xy + cell * uFrom.zw + flow * 16.0;
       place = mix(start, home, ease) + (flow * 46.0 + vec2(0.0, -40.0 * aSeed.y)) * sin(ease * 3.1416);
       size = mix(max(1.3, grain * 0.6), grain, smoothstep(0.55, 1.0, ease));
-      vAlpha = smoothstep(0.0, 0.3, uSinceOpen);
+      // A whole page of grains would be a solid block in the small picture. Only a
+      // few are there at first, and the rest appear once they have room.
+      float room = 0.3 * (uFrom.z * uFrom.w) / (uPage.z * uPage.w);
+      float isEarly = step(fract(aSeed.y * 7.0 + aSeed.z * 13.0), room);
+      vAlpha = smoothstep(0.0, 0.45, uSinceOpen) * max(isEarly, smoothstep(0.12, 0.62, ease));
       vPale = 1.0 - smoothstep(0.25, 0.9, ease);
       vRound = 1.0 - smoothstep(0.75, 1.0, ease);
     } else {
