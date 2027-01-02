@@ -10,17 +10,25 @@ import { formatTimeLeft, getShareLeft } from "@/lib/time-left";
 import { useNow } from "@/lib/use-now";
 import { turnOffLink } from "./actions";
 
-export function LinkRow({ link, fileName }: { link: ShareLink; fileName: string }) {
+export function LinkRow({
+  link,
+  fileName,
+  onTurnOff,
+}: {
+  link: ShareLink;
+  fileName: string;
+  onTurnOff: () => void;
+}) {
   const now = useNow();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
   const msLeft = now ? link.expiresAt.getTime() - now.getTime() : null;
-  const isExpired = msLeft !== null && msLeft <= 0;
   const shareLeft = now ? getShareLeft(link.createdAt, link.expiresAt, now) : 1;
 
   function turnOff() {
     setError(null);
+    onTurnOff();
     startTransition(async () => {
       try {
         const result = await atLeast(850, turnOffLink(link.id));
@@ -34,7 +42,7 @@ export function LinkRow({ link, fileName }: { link: ShareLink; fileName: string 
   return (
     <li className="link-row" data-ending={isPending}>
       <div>
-        <TimeScale shareLeft={isPending ? 0 : shareLeft} />
+        <TimeScale shareLeft={isPending ? 0 : shareLeft} marks={90} />
         <time
           dateTime={link.expiresAt.toISOString()}
           title={link.expiresAt.toLocaleString("en", {
@@ -49,31 +57,27 @@ export function LinkRow({ link, fileName }: { link: ShareLink; fileName: string 
         </time>
       </div>
 
-      {isExpired ? (
-        <p className="text-ink-soft">This link has stopped working.</p>
-      ) : (
-        <div className="flex flex-wrap items-center gap-x-5">
-          <CopyButton token={link.token} fileName={fileName} onError={setError} />
-          <a
-            href={routes.shared(link.token)}
-            aria-label={`Open the link for ${fileName}`}
-            className="nav-link"
-          >
-            Open
-          </a>
-          <button
-            type="button"
-            disabled={isPending}
-            onClick={turnOff}
-            aria-label={`Turn off the link for ${fileName}`}
-            className="nav-link text-rust disabled:opacity-60"
-          >
-            {isPending ? "Turning off..." : "Turn off"}
-          </button>
-        </div>
-      )}
+      <div className="flex flex-wrap items-center gap-x-5">
+        <CopyButton token={link.token} fileName={fileName} onError={setError} />
+        <a
+          href={routes.shared(link.token)}
+          aria-label={`Open the link for ${fileName}`}
+          className="nav-link"
+        >
+          Open
+        </a>
+        <button
+          type="button"
+          disabled={isPending}
+          onClick={turnOff}
+          aria-label={`Turn off the link for ${fileName}`}
+          className="nav-link text-accent disabled:opacity-60"
+        >
+          {isPending ? "Turning off..." : "Turn off"}
+        </button>
+      </div>
       {error && (
-        <p role="alert" className="font-semibold text-rust">
+        <p role="alert" className="font-semibold text-accent">
           {error}
         </p>
       )}
@@ -112,7 +116,7 @@ function CopyButton({
       type="button"
       onClick={copy}
       aria-label={`Copy the link for ${fileName}`}
-      className="btn btn-line btn-small copy"
+      className="btn btn-ivory btn-small copy"
       data-copied={isCopied}
     >
       <span className="copy-icon">

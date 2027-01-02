@@ -99,6 +99,12 @@
     /* Dark pages say so once they run. Until then the page's class decides. */
     html[data-header="dark"] &,
     html:not([data-header]) body:has(.starts-dark) & {
+      background: var(--color-night);
+      color: var(--color-ivory);
+    }
+
+    /* Light text with no background, over the landing page's points. */
+    html[data-header="over"] & {
       background: transparent;
       color: var(--color-ivory);
     }
@@ -115,6 +121,7 @@
     color: var(--color-sheet);
 
     html[data-header="dark"] &,
+    html[data-header="over"] &,
     html:not([data-header]) body:has(.starts-dark) & {
       background: var(--color-ivory);
       border-color: var(--color-ivory);

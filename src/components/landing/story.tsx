@@ -111,7 +111,7 @@ function useScatter(chaptersRef: RefObject<HTMLElement | null>) {
       const dawn = getDawn(last.getBoundingClientRect(), height);
       section.style.setProperty("--dawn", dawn.toFixed(3));
       document.documentElement.dataset.header = 
-        dawn === 1 ? "light" : dawn > 0.5 ? "clear" : "dark";
+        dawn === 1 ? "light" : dawn > 0.5 ? "clear" : "over";
     }
     const schedule = () => (request ||= requestAnimationFrame(update));
 

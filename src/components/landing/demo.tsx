@@ -58,7 +58,7 @@ export function Demo() {
   return (
     <div className="demo panel on-dark">
       <div className="demo-bar">
-        <LifetimeChoice legend="Link lasts" value={lifetime} onChange={restart} />
+        <LifetimeChoice label="Link lasts" value={lifetime} onChange={restart} />
         {works ? (
           <button type="button" onClick={() => setIsOff(true)} className="btn btn-night btn-small">
             Turn off now
