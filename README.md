@@ -2,6 +2,8 @@
 
 Upload a private file and share it with a link that expires after 1 hour, 24 hours or 7 days. Whoever has the link can download the file without an account until then.
 
+![The landing page: a page made of thousands of points, next to the words Share a file. The link takes itself down.](docs/images/landing.png)
+
 ## Status
 
 | Area | Status |
@@ -42,6 +44,19 @@ The reasons behind the main choices are in [docs/decisions](docs/decisions).
 ## Stack
 
 Next.js, TypeScript, Tailwind CSS, Clerk, Railway Postgres, a Railway storage bucket and Vercel.
+
+## Design
+
+The landing page draws a file as about 33,000 points, or half that on a phone. As you scroll, the same points become the link's address, then a clock that runs down, then a chain link that snaps.
+
+- [src/components/field](src/components/field) draws the points with WebGL and no 3D library. The positions are worked out once, and the graphics card moves them.
+- The same points show real state in the app. The page comes together as a file uploads, and wears away as a link runs out of time.
+- [src/components/landing/story.tsx](src/components/landing/story.tsx) ties the shapes to the scroll position.
+- [src/components/time-scale.tsx](src/components/time-scale.tsx) is the ruler that shows how much time a link has left. The time is always written next to it.
+
+Drawing stops when the field is off screen. People who ask their device for less motion get still shapes. Without WebGL, every word is still there.
+
+The typeface is [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans), under the [SIL Open Font License](src/app/fonts/OFL.txt).
 
 ## Run it locally
 

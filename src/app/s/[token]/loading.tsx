@@ -1,7 +1,9 @@
 export default function SharedFileLoading() {
   return (
-    <main className="mx-auto max-w-xl px-6 py-24">
-      <p role="status">Checking this link...</p>
+    <main id="main" className="shared starts-dark">
+      <p role="status" className="sr-only">
+        Checking this link
+      </p>
     </main>
   );
 }

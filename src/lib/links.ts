@@ -5,6 +5,7 @@ export interface ShareLink {
   id: string;
   fileId: string;
   token: string;
+  createdAt: Date;
   expiresAt: Date;
 }
 
@@ -12,6 +13,7 @@ export interface SharedFile {
   name: string;
   storagePath: string;
   sizeBytes: number;
+  createdAt: Date;
   expiresAt: Date;
   revoked: boolean;
 }
@@ -39,7 +41,8 @@ export async function listActiveLinks(
   userId: string,
 ): Promise<ShareLink[]> {
   const { rows } = await db.query<ShareLink>(
-    `select l.id, l.file_id as "fileId", l.token, l.expires_at as "expiresAt"
+    `select l.id, l.file_id as "fileId", l.token,
+            l.created_at as "createdAt", l.expires_at as "expiresAt"
      from share_links l
      join files f on f.id = l.file_id
      where f.user_id = $1 and not l.revoked and l.expires_at > now()
@@ -73,7 +76,7 @@ export async function findSharedFile(
 ): Promise<SharedFile | null> {
   const { rows } = await db.query<SharedFile>(
     `select f.name, f.storage_path as "storagePath", f.size_bytes::int as "sizeBytes",
-            l.expires_at as "expiresAt", l.revoked
+            l.created_at as "createdAt", l.expires_at as "expiresAt", l.revoked
      from share_links l
      join files f on f.id = l.file_id
      where l.token = $1`,

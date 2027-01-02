@@ -1,1 +1,377 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  --color-paper: #f4f0e8;
+  --color-sheet: #fdfbf7;
+  --color-ink: #1b1a17;
+  --color-ink-soft: #5f594f;
+  --color-line: #dad3c6;
+  --color-night: #151412;
+  --color-ivory: #f4ecdd;
+  --color-ivory-soft: #b8af9f;
+  --color-accent: #e97d53;
+  --color-rust: #a33a1d;
+
+  --ease-out-strong: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-move: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+    scroll-padding-top: 4.5rem;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-weight: 450;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-night);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-rust);
+    outline-offset: 3px;
+  }
+
+  .on-dark :focus-visible,
+  .starts-dark :focus-visible {
+    outline-color: var(--color-accent);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4.5vw, 3.5rem);
+  }
+
+  .display {
+    font-size: clamp(2.6rem, 1.2rem + 5vw, 5.4rem);
+    line-height: 1.02;
+    font-weight: 560;
+    letter-spacing: -0.04em;
+  }
+
+  .title {
+    font-size: clamp(1.9rem, 1.35rem + 2vw, 3rem);
+    line-height: 1.08;
+    font-weight: 560;
+    letter-spacing: -0.034em;
+  }
+
+  /* The header. It is light text over the dark part of the landing page. */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--color-paper);
+    transition:
+      background-color 300ms,
+      color 300ms;
+
+    /* Dark pages say so once they run. Until then the page's class decides. */
+    html[data-header="dark"] &,
+    html:not([data-header]) body:has(.starts-dark) & {
+      background: transparent;
+      color: var(--color-ivory);
+    }
+
+    /* Dark text, while the landing page is still turning to paper. */
+    html[data-header="clear"] & {
+      background: transparent;
+    }
+  }
+
+  .btn-header {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-sheet);
+
+    html[data-header="dark"] &,
+    html:not([data-header]) body:has(.starts-dark) & {
+      background: var(--color-ivory);
+      border-color: var(--color-ivory);
+      color: var(--color-night);
+    }
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 550;
+    background: linear-gradient(currentColor 0 0) 0 calc(50% + 0.8em) / 0 1px no-repeat;
+    transition: background-size 380ms var(--ease-out-strong);
+
+    &:hover {
+      background-size: 100% 1px;
+    }
+  }
+
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 550;
+    background: linear-gradient(currentColor 0 0) 100% calc(50% + 0.8em) / 100% 1px no-repeat;
+    transition: background-size 380ms var(--ease-out-strong);
+
+    &:hover:not(:disabled) {
+      background-size: 0 1px;
+    }
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 3rem;
+    padding: 0.7rem 1.4rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition:
+      background-color 200ms,
+      color 200ms,
+      border-color 200ms,
+      scale 200ms var(--ease-out-strong);
+
+    &:active:not(:disabled) {
+      scale: 0.975;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+    }
+  }
+
+  .btn-ink {
+    background: var(--color-ink);
+    color: var(--color-sheet);
+
+    &:hover:not(:disabled) {
+      background: #3a372f;
+    }
+  }
+
+  .btn-ivory {
+    background: var(--color-ivory);
+    color: var(--color-night);
+
+    &:hover {
+      background: var(--color-accent);
+    }
+  }
+
+  .btn-line {
+    border-color: #b9b1a2;
+
+    &:hover:not(:disabled) {
+      border-color: var(--color-ink);
+      background: var(--color-ink);
+      color: var(--color-sheet);
+    }
+  }
+
+  .btn-rust {
+    background: var(--color-rust);
+    color: var(--color-sheet);
+
+    &:hover:not(:disabled) {
+      background: #84290f;
+    }
+  }
+
+  .btn-small {
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.9375rem;
+  }
+
+  .fade-in {
+    animation: fade-in 260ms ease-out;
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Segmented choice, built on real radio buttons. */
+  .choices {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 9px;
+    background: #e5dfd3;
+  }
+
+  .choice {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 2.4rem;
+    padding: 0.3rem 0.95rem;
+    border-radius: 7px;
+    font-size: 0.9375rem;
+    font-weight: 550;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 200ms,
+      box-shadow 200ms;
+
+    &:has(:checked) {
+      background: var(--color-sheet);
+      box-shadow: 0 1px 2px rgb(27 26 23 / 0.16);
+    }
+
+    &:has(:focus-visible) {
+      outline: 2px solid var(--color-rust);
+      outline-offset: 2px;
+    }
+
+    & input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: inherit;
+    }
+  }
+
+  /* A ruler of the time left. Used marks sink to dots from the right. */
+  .scale {
+    --tall: 2rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    height: var(--tall);
+
+    & span {
+      width: 2px;
+      height: 100%;
+      border-radius: 1px;
+      background: currentColor;
+      transform-origin: 50% 100%;
+      --rest: 0.56;
+      transform: scaleY(calc(var(--rest) + var(--lift) * (1 - var(--rest))));
+      transition:
+        transform 420ms var(--ease-out-strong),
+        opacity 300ms;
+      animation: mark-in 700ms var(--ease-out-strong) backwards;
+      animation-delay: calc(var(--order) * 480ms);
+    }
+
+    & span[data-major="true"] {
+      --rest: 0.82;
+    }
+
+    & span[data-left="false"] {
+      --rest: 0.1;
+      opacity: 0.35;
+    }
+  }
+
+  @keyframes mark-in {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  .panel {
+    padding: clamp(1.1rem, 3.2vw, 2.75rem);
+    border-radius: 18px;
+    background: var(--color-night);
+    color: var(--color-ivory);
+  }
+
+  .rolling {
+    display: flex;
+    height: 1em;
+    overflow: clip;
+    line-height: 1;
+    font-weight: 460;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Each digit has its own column, so none can overlap or be cut off. */
+  .rolling-place {
+    width: 0.63em;
+    text-align: center;
+
+    & > span {
+      display: block;
+      transition: translate 650ms var(--ease-out-strong);
+    }
+
+    & > span > span {
+      display: block;
+      height: 1em;
+    }
+
+    &:last-child > span {
+      transition-duration: 480ms;
+    }
+  }
+
+  /* The point field. */
+  .field {
+    display: block;
+    width: 100%;
+    height: 100%;
+    font-family: var(--font-jakarta), sans-serif;
+    opacity: 0;
+    transition: opacity 500ms;
+
+    &[data-ready="true"] {
+      opacity: 1;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .scale span {
+    animation: none;
+    transition: opacity 200ms;
+  }
+
+  .nav-link,
+  .text-link,
+  .btn {
+    transition-property: background-color, color, border-color;
+  }
+}

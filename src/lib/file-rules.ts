@@ -52,6 +52,11 @@ export function checkFile(file: { name: string; size: number }): FileCheck {
 
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  if (bytes < 1024 * 1024) return `${round(bytes / 1024)} KB`;
+  return `${round(bytes / (1024 * 1024))} MB`;
+}
+
+/** One decimal place, without a trailing zero. */
+function round(amount: number): number {
+  return Math.round(amount * 10) / 10;
 }

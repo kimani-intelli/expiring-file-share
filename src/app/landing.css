@@ -1,0 +1,453 @@
+@layer components {
+  .section {
+    padding-block: clamp(5rem, 3.5rem + 5vw, 8.5rem);
+  }
+
+  /* Comes up while the story is still turning to paper. */
+  .after-dawn {
+    position: relative;
+    margin-top: -38svh;
+  }
+
+  /* The story: one canvas stays put while the chapters scroll over it. */
+  .story {
+    position: relative;
+    margin-top: -4.5rem;
+    background: color-mix(
+      in oklab,
+      var(--color-night),
+      var(--color-paper) calc(var(--dawn, 0) * 100%)
+    );
+    color: var(--color-ivory);
+  }
+
+  .story-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+    user-select: none;
+  }
+
+  .story-clock,
+  .story-gone {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    white-space: nowrap;
+    font-weight: 560;
+    letter-spacing: -0.03em;
+    will-change: transform, opacity;
+  }
+
+  .story-clock {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .story-gone {
+    font-size: clamp(1.15rem, 1rem + 0.8vw, 1.7rem);
+  }
+
+  .story-chapters {
+    position: relative;
+    margin-top: -100svh;
+    pointer-events: none;
+
+    & a {
+      pointer-events: auto;
+    }
+  }
+
+  .story-open {
+    display: flex;
+    align-items: center;
+    min-height: 100svh;
+    padding-block: 6.5rem 4rem;
+  }
+
+  .story-chapter {
+    height: 190svh;
+  }
+
+  .story-chapter:last-child {
+    height: 330svh;
+  }
+
+  .story-words {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    height: 100svh;
+
+    & .title {
+      max-width: 15ch;
+    }
+  }
+
+  .story-lede {
+    margin-top: 1.5rem;
+    max-width: 38ch;
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+    line-height: 1.55;
+    color: var(--color-ivory-soft);
+  }
+
+  @media (width < 60rem) {
+    .story-open {
+      align-items: flex-start;
+      padding-top: 7rem;
+    }
+
+    .story-words {
+      align-items: flex-end;
+      padding-bottom: clamp(2.5rem, 9svh, 5rem);
+    }
+
+    .story-lede {
+      margin-top: 1rem;
+    }
+  }
+
+  @media (width >= 60rem) {
+    .story-open .display {
+      max-width: 50vw;
+    }
+  }
+
+  /* Opening: each line rises from behind an edge. */
+  .rise {
+    display: block;
+    overflow: clip;
+    overflow-clip-margin: 0.12em;
+
+    /* Only cut while rising. Later, letters have to be able to leave. */
+    animation: uncut 1ms 1400ms both;
+
+    & > span {
+      display: block;
+      animation: rise 1100ms var(--ease-out-strong) backwards;
+    }
+
+    &:nth-child(2) > span {
+      animation-delay: 90ms;
+    }
+
+    &:nth-child(3) > span {
+      animation-delay: 180ms;
+    }
+  }
+
+  @keyframes uncut {
+    from {
+      overflow: clip;
+    }
+    to {
+      overflow: visible;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      transform: translateY(115%);
+    }
+  }
+
+  .rise-late {
+    animation: settle 900ms var(--ease-out-strong) 420ms backwards;
+  }
+
+  @keyframes settle {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+
+  /* Words come apart as their chapter scrolls away. --away goes from 0 to 1. */
+  .scatter {
+    --gone: clamp(0, (var(--away, 0) - var(--late) * 0.55) / 0.45, 1);
+    display: inline-block;
+    opacity: calc(1 - var(--gone));
+    transform: translate(calc(var(--gone) * var(--x)), calc(var(--gone) * var(--y)))
+      rotate(calc(var(--gone) * var(--turn))) scale(calc(1 - var(--gone) * 0.45));
+  }
+
+  .story-actions {
+    opacity: calc(1 - var(--away, 0) * 1.6);
+  }
+
+  .story-chapters > [data-away="true"] {
+    visibility: hidden;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .details > div {
+        animation: settle linear backwards;
+        animation-timeline: view();
+        animation-range: entry 10% entry 90%;
+      }
+    }
+  }
+
+  /* The demo. */
+  .demo {
+    margin-top: clamp(2rem, 4vw, 3.25rem);
+
+    & .choices {
+      background: #2a2824;
+    }
+
+    & .choice:has(:checked) {
+      background: var(--color-ivory);
+      color: var(--color-night);
+    }
+
+    & .choice:has(:focus-visible) {
+      outline-color: var(--color-accent);
+    }
+  }
+
+  .demo-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .btn-night {
+    border-color: #4b473f;
+
+    &:hover {
+      border-color: var(--color-ivory);
+      background: var(--color-ivory);
+      color: var(--color-night);
+    }
+  }
+
+  .demo-main {
+    display: grid;
+    align-items: end;
+    gap: 2rem clamp(2rem, 5vw, 5rem);
+    margin-block: clamp(1.25rem, 2.5vw, 2rem) clamp(1.75rem, 3.5vw, 2.75rem);
+
+    @media (width >= 60rem) {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+  }
+
+  .demo-time {
+    display: flex;
+    gap: clamp(1.5rem, 4vw, 3.25rem);
+
+    @media (width < 60rem) {
+      order: 1;
+    }
+  }
+
+  .demo-unit {
+    display: block;
+    margin-top: 0.75rem;
+    color: var(--color-ivory-soft);
+  }
+
+  .demo-time .rolling {
+    font-size: clamp(5rem, 1.5rem + 11vw, 11.5rem);
+  }
+
+  .demo-visitor {
+    display: grid;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+
+  .demo-field {
+    height: clamp(15rem, 27vw, 21rem);
+  }
+
+  .demo-view {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    transition:
+      opacity 420ms,
+      filter 420ms,
+      transform 620ms var(--ease-out-strong);
+
+    &[data-shown="false"] {
+      opacity: 0;
+      filter: blur(8px);
+      transform: translateY(8px);
+    }
+  }
+
+  .scrub {
+    position: relative;
+
+    & .scale {
+      --tall: clamp(4rem, 7vw, 5.75rem);
+    }
+
+    & .scale span {
+      /* Follows the handle, so it has to keep up with the pointer. */
+      transition-duration: 180ms, 200ms;
+      background: color-mix(
+        in oklab,
+        var(--color-ivory),
+        var(--color-accent) calc(var(--lift) * 100%)
+      );
+    }
+
+    /* Half the marks is plenty on a narrow screen. */
+    @media (width < 48rem) {
+      & .scale span:nth-child(even) {
+        display: none;
+      }
+    }
+
+    & input {
+      appearance: none;
+      position: absolute;
+      inset: -0.75rem -14px;
+      width: calc(100% + 28px);
+      height: calc(100% + 1.5rem);
+      background: none;
+      cursor: ew-resize;
+      touch-action: pan-y;
+
+      &:disabled {
+        opacity: 0;
+        cursor: default;
+      }
+
+      &::-webkit-slider-runnable-track {
+        height: 100%;
+      }
+
+      &::-webkit-slider-thumb {
+        appearance: none;
+        width: 28px;
+        height: 100%;
+        background:
+          radial-gradient(circle at 50% 7px, var(--color-accent) 6.5px, transparent 7px),
+          linear-gradient(var(--color-accent) 0 0) 50% 100% / 2px calc(100% - 7px) no-repeat;
+      }
+
+      &::-moz-range-thumb {
+        width: 28px;
+        height: 100%;
+        border: 0;
+        border-radius: 0;
+        background:
+          radial-gradient(circle at 50% 7px, var(--color-accent) 6.5px, transparent 7px),
+          linear-gradient(var(--color-accent) 0 0) 50% 100% / 2px calc(100% - 7px) no-repeat;
+      }
+
+      &:focus-visible {
+        outline-offset: 2px;
+        border-radius: 8px;
+      }
+    }
+  }
+
+  /* Facts. */
+  .details {
+    display: grid;
+    gap: 2.25rem clamp(2rem, 5vw, 4.5rem);
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+
+    & > div {
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--color-ink);
+    }
+
+    @media (width >= 40rem) {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    @media (width >= 64rem) {
+      grid-template-columns: 1fr 1fr 1fr;
+      row-gap: 3rem;
+    }
+  }
+
+  .question {
+    border-top: 1px solid var(--color-line);
+    interpolate-size: allow-keywords;
+
+    & summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      padding-block: 1.35rem;
+      font-size: 1.125rem;
+      font-weight: 560;
+      letter-spacing: -0.012em;
+      list-style: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      & svg {
+        transition: rotate 380ms var(--ease-out-strong);
+      }
+    }
+
+    &[open] summary svg {
+      rotate: 45deg;
+    }
+
+    & p {
+      max-width: 58ch;
+      padding-bottom: 1.6rem;
+      color: var(--color-ink-soft);
+      line-height: 1.6;
+    }
+
+    &::details-content {
+      height: 0;
+      overflow: clip;
+      transition:
+        height 380ms var(--ease-out-strong),
+        content-visibility 380ms allow-discrete;
+    }
+
+    &[open]::details-content {
+      height: auto;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise > span,
+  .rise-late {
+    animation: fade-in 300ms ease-out;
+  }
+
+  .scatter {
+    transform: none;
+  }
+
+  .rolling-place > span,
+  .question summary svg,
+  .question::details-content {
+    transition: none;
+  }
+
+  .demo-view {
+    transition: opacity 250ms;
+
+    &[data-shown="false"] {
+      filter: none;
+      transform: none;
+    }
+  }
+}
