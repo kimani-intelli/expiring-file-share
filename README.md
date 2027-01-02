@@ -2,7 +2,7 @@
 
 Upload a private file and share it with a link that expires after 1 hour, 24 hours or 7 days. Whoever has the link can download the file without an account until then.
 
-![The landing page: a paper ticket with one stub for each hour the link has left](docs/images/landing.png)
+![The landing page: a page made of thousands of points, next to the words Share a file. The link takes itself down.](docs/images/landing.png)
 
 ## Status
 
@@ -47,9 +47,13 @@ Next.js, TypeScript, Tailwind CSS, Clerk, Railway Postgres, a Railway storage bu
 
 ## Design
 
-A link is drawn as a paper ticket with one stub for each slice of its time: 12 for an hour, 24 for a day and 7 for a week. Stubs tear off as time runs out, on the landing page, in the file list and on the page a visitor sees. The time left is always written out too, because the stubs are hidden from screen readers.
+The landing page draws a file as about 33,000 points, or half that on a phone. As you scroll, the same points become the link's address, then a clock that runs down, then dust.
 
-The rules are in [src/lib/ticket.ts](src/lib/ticket.ts) and the drawing is in [src/components/ticket.tsx](src/components/ticket.tsx). Animations use plain CSS, so there is no animation library. People who ask their device for less motion get fades instead.
+- [src/components/field](src/components/field) draws the points with WebGL and no 3D library. The positions are worked out once, and the graphics card moves them.
+- [src/components/landing/story.tsx](src/components/landing/story.tsx) ties the shapes to the scroll position.
+- [src/components/time-scale.tsx](src/components/time-scale.tsx) is the ruler that shows how much time a link has left. The time is always written next to it.
+
+Drawing stops when the field is off screen. People who ask their device for less motion get still shapes. Without WebGL, every word is still there.
 
 The typeface is [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans), under the [SIL Open Font License](src/app/fonts/OFL.txt).
 
