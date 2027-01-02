@@ -1,6 +1,8 @@
 # Expiring File Share
 
-Upload a private file and share it with a link that expires when you choose, from 1 minute to 7 days. Whoever has the link can download the file without an account until then.
+Upload a private file and share it with a link that expires when you choose, from 1 minute to 7 days. Whoever has the link can download the file without an account until then. Images, PDFs and text files can also be shared as view only, and destroy themselves when the time is up.
+
+Live at [share.kimanimcleish.com](https://share.kimanimcleish.com).
 
 ![The landing page: a page made of thousands of points, next to the words Share a file. The link takes itself down.](docs/images/landing.png)
 
@@ -14,7 +16,8 @@ Upload a private file and share it with a link that expires when you choose, fro
 | Create, open and turn off share links | Built |
 | Storage limit of 500 MB per user | Built |
 | Delete a user's files when their account is deleted | Built |
-| Live site | Not started |
+| View-only files that self-destruct | Built |
+| Live site | [share.kimanimcleish.com](https://share.kimanimcleish.com) |
 
 ## How it works
 
@@ -38,6 +41,8 @@ sequenceDiagram
     A-->>V: Redirect to a 60-second download URL
     V->>B: Download file
 ```
+
+A view-only link works differently. The app encrypts a separate copy of the file, and the visitor's browser gets the key only while the link is live. When the link ends, the server deletes the key and the copy. It can't prevent screenshots, so each page carries a faint mark with the link's ID.
 
 The reasons behind the main choices are in [docs/decisions](docs/decisions).
 
