@@ -263,6 +263,28 @@
     font-weight: 650;
   }
 
+  /* The icon is drawn again on the canvas, which can also draw its dust. */
+  .wearing-file {
+    position: relative;
+    align-self: start;
+    width: 2.75rem;
+    height: 3.375rem;
+
+    & canvas {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: calc(2.75rem + 18px);
+      max-width: none;
+      height: calc(3.375rem + 18px);
+      pointer-events: none;
+    }
+
+    &[data-drawn="true"] .file-type {
+      visibility: hidden;
+    }
+  }
+
   .custom-time {
     display: flex;
     flex-wrap: wrap;

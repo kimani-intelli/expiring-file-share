@@ -1,11 +1,13 @@
 "use client";
 
 import { useId, useState, useTransition, type CSSProperties } from "react";
-import { FileType } from "@/components/file-type";
 import { DownloadIcon } from "@/components/icons";
+import { WearingFile } from "@/components/wearing-file";
 import { formatBytes } from "@/lib/file-rules";
 import type { StoredFile } from "@/lib/files";
 import type { ShareLink } from "@/lib/links";
+import { getShareLeft } from "@/lib/time-left";
+import { useNow } from "@/lib/use-now";
 import { shareFile } from "./actions";
 import { DeleteButton } from "./delete-button";
 import { LinkRow } from "./link-row";
@@ -36,6 +38,13 @@ export function FileRow({
   const isShared = links.length > 0;
   const isChoosing = isOpen && !isShared;
 
+  const now = useNow();
+  // Older files can have more than one link. The icon follows the last to go.
+  const shareLeft =
+    now && isShared
+      ? Math.max(...links.map((link) => getShareLeft(link.createdAt, link.expiresAt, now)))
+      : null;
+
   function create(minutes: number) {
     setError(null);
     setMaking(minutes);
@@ -52,7 +61,7 @@ export function FileRow({
 
   return (
     <li className="file-row" style={{ "--order": order } as CSSProperties}>
-      <FileType name={file.name} />
+      <WearingFile name={file.name} shareLeft={shareLeft} />
       <div className="file-row-head" data-shared={isShared}>
         <div className="min-w-0 sm:flex-1">
           <h2 className="text-lg leading-snug font-semibold tracking-[-0.015em] break-words">
