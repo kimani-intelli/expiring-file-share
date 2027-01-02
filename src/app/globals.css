@@ -1,1 +1,374 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  --color-paper: #eae6da;
+  --color-paper-deep: #ddd7c7;
+  --color-sheet: #f8f5ec;
+  --color-ink: #1f1e1c;
+  --color-ink-soft: #55504a;
+  --color-slate: #2f3e47;
+  --color-slate-deep: #243038;
+  --color-amber: #e3c654;
+  --color-amber-deep: #c9a935;
+  --color-clay: #c5704b;
+  --color-clay-deep: #9c5235;
+  --color-sage: #9bae86;
+  --color-sage-deep: #75895f;
+  --color-sky: #84a2c6;
+  --color-sky-deep: #5f7fa6;
+  --color-blush: #e0b3a4;
+  --color-rust: #98331f;
+
+  --ease-out-strong: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-fall: cubic-bezier(0.5, 0, 0.85, 0.55);
+  --ease-move: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    scrollbar-color: var(--color-ink-soft) var(--color-paper);
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-weight: 450;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--color-amber);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-sky-deep);
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4.5vw, 3.5rem);
+  }
+
+  .title {
+    font-size: clamp(2rem, 1.35rem + 2.7vw, 3.4rem);
+    line-height: 1.04;
+    font-weight: 800;
+    letter-spacing: -0.036em;
+  }
+
+  /* Buttons. The label nudges on hover, the button itself stays put. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 3rem;
+    padding: 0.7rem 1.35rem;
+    border-radius: 12px;
+    border: 2px solid var(--color-ink);
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition:
+      background-color 180ms,
+      color 180ms,
+      border-color 180ms,
+      scale 160ms var(--ease-out-strong);
+
+    &:active:not(:disabled) {
+      scale: 0.97;
+    }
+
+    &:disabled {
+      opacity: 0.55;
+    }
+  }
+
+  .btn-ink {
+    background: var(--color-ink);
+    color: var(--color-sheet);
+
+    &:hover:not(:disabled) {
+      background: var(--color-slate);
+      border-color: var(--color-slate);
+    }
+  }
+
+  .btn-line:hover:not(:disabled) {
+    background: var(--color-ink);
+    color: var(--color-sheet);
+  }
+
+  .btn-amber {
+    background: var(--color-amber);
+    border-color: var(--color-amber);
+    color: var(--color-ink);
+
+    &:hover:not(:disabled) {
+      background: var(--color-sheet);
+      border-color: var(--color-sheet);
+    }
+  }
+
+  .btn-small {
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.9375rem;
+  }
+
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+    transition: text-underline-offset 220ms var(--ease-out-strong);
+
+    &:hover {
+      text-underline-offset: 0.45em;
+    }
+  }
+
+  /* A band of color with a torn top edge and the paper's pale core showing. */
+  .torn {
+    position: relative;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      top: -25px;
+      height: 26px;
+      background: var(--band);
+      mask: url("/torn.svg") 0 0 / 1200px 26px repeat-x;
+      pointer-events: none;
+    }
+
+    &::before {
+      top: -30px;
+      background: var(--color-sheet);
+      mask: url("/torn-lip.svg") -300px 0 / 1200px 26px repeat-x;
+    }
+  }
+
+  /* The ticket: a body, then one stub for each slice of time. */
+  .ticket {
+    --tone: var(--color-amber);
+    --bite: 7px;
+    display: flex;
+    filter: drop-shadow(0 1px 1px rgb(31 30 28 / 0.18))
+      drop-shadow(0 12px 14px rgb(31 30 28 / 0.14));
+  }
+
+  .ticket-body,
+  .stub {
+    background: var(--tone);
+    color: var(--color-ink);
+    --corner: #0000 calc(var(--bite) - 0.5px), #000 var(--bite);
+    mask:
+      radial-gradient(circle at 0 0, var(--corner)),
+      radial-gradient(circle at 100% 0, var(--corner)),
+      radial-gradient(circle at 0 100%, var(--corner)),
+      radial-gradient(circle at 100% 100%, var(--corner));
+    mask-composite: intersect;
+  }
+
+  .ticket-body {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+  }
+
+  .ticket-stubs {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .stub {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    transform-origin: 0 0;
+    /* Peels from the perforation first, then gravity takes it. */
+    transition:
+      rotate 620ms var(--ease-out-strong) var(--wait, 0ms),
+      translate 760ms var(--ease-fall) calc(var(--wait, 0ms) + 110ms),
+      opacity 220ms linear calc(var(--wait, 0ms) + 620ms);
+
+    /* The perforation. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block: calc(var(--bite) + 3px);
+      left: 0;
+      border-left: 2px dashed rgb(31 30 28 / 0.42);
+    }
+
+    &[data-gone="true"] {
+      rotate: var(--turn);
+      translate: var(--drift) var(--fall, 150px);
+      opacity: 0;
+    }
+
+    /* Coming back is quicker than falling off. */
+    &[data-gone="false"] {
+      transition-duration: 320ms, 420ms, 120ms;
+      transition-delay: 0ms;
+      transition-timing-function: var(--ease-out-strong);
+    }
+  }
+
+  /* Small bites, so they don't meet in the middle of a thin stub. */
+  .ticket[data-narrow="true"] .stub {
+    --bite: var(--narrow-bite, 4px);
+  }
+
+  .stub-label {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A ticket that has just been made rolls out of the slot. */
+  .ticket-new {
+    animation: roll-out 700ms var(--ease-out-strong);
+  }
+
+  @keyframes roll-out {
+    from {
+      clip-path: inset(-20px 100% -200px 0);
+      translate: -14px 0;
+    }
+    to {
+      clip-path: inset(-20px -20px -200px 0);
+    }
+  }
+
+  .fade-in {
+    animation: fade-in 260ms ease-out;
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Segmented choice, built on real radio buttons. */
+  .choices {
+    display: inline-flex;
+    padding: 4px;
+    gap: 2px;
+    border-radius: 12px;
+    background: rgb(31 30 28 / 0.1);
+  }
+
+  .choice {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 2.5rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: 9px;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 180ms,
+      color 180ms;
+
+    &:hover {
+      background: rgb(31 30 28 / 0.08);
+    }
+
+    &:has(:checked) {
+      background: var(--color-ink);
+      color: var(--color-sheet);
+    }
+
+    &:has(:focus-visible) {
+      outline: 3px solid var(--color-sky-deep);
+      outline-offset: 2px;
+    }
+
+    & input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: inherit;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .stub {
+    transition: opacity 200ms linear;
+
+    &[data-gone="true"] {
+      rotate: none;
+      translate: none;
+    }
+  }
+
+  .ticket-new {
+    animation: fade-in 260ms ease-out;
+  }
+
+  .btn,
+  .text-link {
+    transition-property: background-color, color, border-color;
+  }
+}
+
+@layer components {
+  .brand-stub {
+    transform-box: fill-box;
+    transform-origin: 0 0;
+    rotate: 9deg;
+    transition: rotate 300ms var(--ease-out-strong);
+  }
+
+  .brand:hover .brand-stub {
+    rotate: 24deg;
+  }
+}

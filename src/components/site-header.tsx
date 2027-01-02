@@ -1,18 +1,12 @@
-import Link from "next/link";
-import { routes } from "@/lib/routes";
 import { AccountControls } from "./account-controls";
+import { Brand } from "./brand";
 
 export function SiteHeader() {
   return (
-    <header className="border-b border-neutral-200">
-      <nav
-        aria-label="Main"
-        className="mx-auto flex h-16 max-w-4xl items-center justify-between px-6"
-      >
-        <Link href={routes.home} className="font-semibold">
-          Expiring File Share
-        </Link>
-        <div className="flex items-center gap-4">
+    <header className="sticky top-0 z-40 bg-paper">
+      <nav aria-label="Main" className="wrap flex h-18 items-center justify-between gap-4">
+        <Brand />
+        <div className="flex min-h-11 items-center gap-5">
           <AccountControls />
         </div>
       </nav>
