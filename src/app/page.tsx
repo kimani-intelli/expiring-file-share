@@ -48,7 +48,7 @@ export default function Home() {
               </h1>
               <p className="story-lede rise-late">
                 <ScatterText by="word">
-                  Send a private file with a link that expires after an hour, a day or a week.
+                  Send a private file with a link that expires when you say, from a minute to a week.
                 </ScatterText>
               </p>
               <div className="story-actions rise-late mt-9 flex flex-wrap items-center gap-x-7 gap-y-3">
@@ -67,7 +67,7 @@ export default function Home() {
           />
           <Chapter
             title="You decide how long it lasts."
-            text="An hour, 24 hours or 7 days. The countdown starts when you make the link, and you can turn it off sooner."
+            text="An hour, a day, a week, or a time you set yourself. The countdown starts when you make the link, and you can turn it off sooner."
           />
           <Chapter
             title="Then there’s nothing to find."

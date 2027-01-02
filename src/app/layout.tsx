@@ -15,7 +15,7 @@ const jakarta = localFont({
 
 export const metadata: Metadata = {
   title: "Expiring File Share",
-  description: "Share a file with a link that stops working after an hour, a day or a week.",
+  description: "Share a file with a link that stops working when you choose, from a minute to a week.",
 };
 
 export const viewport: Viewport = { themeColor: "#f4f0e8" };

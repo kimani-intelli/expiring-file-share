@@ -1,8 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import type { LinkLifetime } from "@/lib/share-links";
-import { LIFETIMES } from "@/lib/time-left";
+import { PRESETS } from "@/lib/lifetimes";
 
 export function LifetimeChoice({
   label,
@@ -10,8 +9,9 @@ export function LifetimeChoice({
   onChange,
 }: {
   label: string;
-  value: LinkLifetime;
-  onChange: (value: LinkLifetime) => void;
+  /** In minutes. */
+  value: number;
+  onChange: (minutes: number) => void;
 }) {
   const name = useId();
   const labelId = useId();
@@ -26,16 +26,16 @@ export function LifetimeChoice({
         {label}
       </span>
       <div className="choices">
-        {LIFETIMES.map((lifetime) => (
-          <label key={lifetime.value} className="choice">
+        {PRESETS.map((preset) => (
+          <label key={preset.minutes} className="choice">
             <input
               type="radio"
               name={name}
-              value={lifetime.value}
-              checked={value === lifetime.value}
-              onChange={() => onChange(lifetime.value)}
+              value={preset.minutes}
+              checked={value === preset.minutes}
+              onChange={() => onChange(preset.minutes)}
             />
-            {lifetime.label}
+            {preset.label}
           </label>
         ))}
       </div>

@@ -263,6 +263,58 @@
     font-weight: 650;
   }
 
+  /* The icon is drawn again on the canvas, which can also draw its dust. */
+  .wearing-file {
+    position: relative;
+    align-self: start;
+    width: 2.75rem;
+    height: 3.375rem;
+
+    & canvas {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: calc(2.75rem + 18px);
+      max-width: none;
+      height: calc(3.375rem + 18px);
+      pointer-events: none;
+    }
+
+    &[data-drawn="true"] .file-type {
+      visibility: hidden;
+    }
+  }
+
+  .custom-time {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+
+    & p {
+      padding-left: 0.5rem;
+    }
+  }
+
+  .field-dark {
+    min-height: 2.75rem;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid #4a463e;
+    border-radius: 8px;
+    background: #1f1d1a;
+    color: var(--color-ivory);
+    color-scheme: dark;
+
+    &[aria-invalid="true"] {
+      border-color: var(--color-accent);
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
   /* One link: its scale, the time left and what you can do with it. */
   .link-row {
     display: grid;
