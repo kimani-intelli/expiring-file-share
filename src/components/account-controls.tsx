@@ -23,7 +23,8 @@ export function AccountControls() {
         <Link href={routes.files} className="nav-link">
           My files
         </Link>
-        <UserButton />
+        {/* The app has no API, so users have no use for keys. */}
+        <UserButton userProfileProps={{ apiKeysProps: { hide: true } }} />
       </Show>
     </>
   );
