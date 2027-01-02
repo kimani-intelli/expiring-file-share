@@ -1,14 +1,21 @@
+import { LINK_ANGLE } from "./shapes";
+
 export const VERTEX = /* glsl */ `
 attribute vec4 aPage;
 attribute vec4 aAddress;
 attribute vec4 aDial;
+attribute vec4 aLink;
 attribute vec4 aSeed;
 
 uniform vec2 uResolution;
 uniform vec2 uCenter;
 uniform float uSize;
 uniform float uDot;
-uniform float uStage;
+uniform float uFrom;
+uniform float uTo;
+uniform float uAmount;
+uniform float uBroken;
+uniform float uDawn;
 uniform float uSpent;
 uniform float uTime;
 uniform vec2 uTilt;
@@ -19,8 +26,10 @@ varying vec3 vColor;
 varying float vAlpha;
 
 const vec3 IVORY = vec3(0.957, 0.925, 0.867);
+const vec3 INK = vec3(0.106, 0.102, 0.090);
 const vec3 ACCENT = vec3(0.914, 0.490, 0.325);
 const float PI = 3.14159265;
+const vec2 CHAIN = vec2(${Math.cos(LINK_ANGLE).toFixed(5)}, ${Math.sin(LINK_ANGLE).toFixed(5)});
 
 // xyz is the position, w is the brightness.
 vec4 dust() {
@@ -36,7 +45,30 @@ vec4 dust() {
 
 vec4 page() {
   float wave = sin(aPage.x * 5.0 + aPage.y * 3.0 + uTime * 0.7) * 0.014;
-  return vec4(aPage.xy, wave, aPage.z);
+
+  // Wears away from the right as its time is spent.
+  float place = (aPage.x + 0.38) / 0.76 * 0.8 + aSeed.x * 0.2;
+  float worn = smoothstep(0.0, 0.16, place - (1.0 - uSpent) + 0.0001) * step(0.0001, uSpent);
+  vec2 drift = vec2(0.05 + aSeed.y * 0.3, (aSeed.z - 0.62) * 0.4) * worn;
+  float stray = step(aSeed.w, 0.3) * 0.5 * (1.0 - smoothstep(0.1, 0.45, place - (1.0 - uSpent)));
+  return vec4(aPage.xy + drift, wave + worn * (aSeed.x - 0.5) * 0.3,
+    mix(aPage.z, stray, worn));
+}
+
+vec4 link() {
+  float side = sign(aLink.w);
+  float along = dot(aLink.xy, CHAIN);
+  // The first link gives way where the two meet, and then they part.
+  float shatter = step(side, 0.0) * smoothstep(-0.1, -0.02, along);
+  float burst = smoothstep(0.0, 0.55, uBroken) * shatter;
+  float part = smoothstep(0.12, 1.0, uBroken);
+  vec3 p = aLink.xyz;
+  p.xy += CHAIN * side * part * 0.13;
+  p.xy += vec2(-CHAIN.y, CHAIN.x) * side * part * 0.035;
+  vec3 spray = vec3(aSeed.x - 0.5, aSeed.y - 0.5 + burst * 0.22, aSeed.z - 0.5);
+  p += spray * burst * 0.75;
+  float left = step(aSeed.w, 0.35) * 0.75;
+  return vec4(p, mix(abs(aLink.w), left * (1.0 - part * 0.55), burst));
 }
 
 vec4 dial() {
@@ -48,22 +80,19 @@ vec4 dial() {
 }
 
 vec4 shapeAt(float index) {
-  if (index < -0.5) return dust();
-  if (index < 0.5) return page();
-  if (index < 1.5) return vec4(aAddress.xy, 0.0, aAddress.z);
-  if (index < 2.5) return dial();
-  return dust();
+  if (index < 0.5) return dust();
+  if (index < 1.5) return page();
+  if (index < 2.5) return vec4(aAddress.xy, 0.0, aAddress.z);
+  if (index < 3.5) return dial();
+  return link();
 }
 
 void main() {
-  float from = clamp(floor(uStage), -1.0, 3.0);
-  float amount = uStage - from;
-
   // Each point sets off at its own time, sweeping from one side to the other.
   float start = (aSeed.x * 0.45 + (aPage.x + 0.38) * 0.72) * 0.55;
-  float moved = smoothstep(start, start + 0.45, amount);
-  vec4 a = shapeAt(from);
-  vec4 b = shapeAt(min(from + 1.0, 3.0));
+  float moved = smoothstep(start, start + 0.45, uAmount);
+  vec4 a = shapeAt(uFrom);
+  vec4 b = shapeAt(uTo);
   vec3 p = mix(a.xyz, b.xyz, moved);
   float brightness = mix(a.w, b.w, moved);
 
@@ -94,9 +123,15 @@ void main() {
   gl_PointSize = uDot * depth * (0.42 + 0.58 * brightness) * settled * (1.0 + push * 0.5);
 
   // The accent belongs to the page, so it fades as points leave it.
-  float onPage = from < -0.5 ? 1.0 : from < 0.5 ? 1.0 - moved : 0.0;
-  float accent = aPage.w * onPage;
-  vColor = mix(IVORY, ACCENT, max(accent, push * 0.9));
+  float isPageA = step(abs(uFrom - 1.0), 0.1);
+  float isPageB = step(abs(uTo - 1.0), 0.1);
+  float isLinkA = step(3.5, uFrom);
+  float isLinkB = step(3.5, uTo);
+  float spark = step(aLink.w, 0.0) * smoothstep(-0.1, -0.02, dot(aLink.xy, CHAIN))
+    * smoothstep(0.0, 0.3, uBroken);
+  float accent = aPage.w * mix(isPageA, isPageB, moved)
+    + spark * mix(isLinkA, isLinkB, moved);
+  vColor = mix(mix(IVORY, INK, smoothstep(0.35, 0.65, uDawn)), ACCENT, max(accent, push * 0.9));
   vAlpha = clamp(brightness * 1.05, 0.0, 1.0) * clamp(0.62 + p.z * 0.9 + 0.38, 0.35, 1.0);
 }
 `;

@@ -7,7 +7,7 @@ export function EntryPage({ children }: { children: ReactNode }) {
     <main id="main" className="entry">
       <div className="grid justify-items-center px-5 py-10 lg:content-center">{children}</div>
       <div className="entry-art">
-        <FileField shows="page" />
+        <FileField />
       </div>
     </main>
   );

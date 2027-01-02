@@ -1,11 +1,21 @@
 import { FRAGMENT, VERTEX } from "./shaders";
 import { createShapes } from "./shapes";
 
-/** -1 is dust, 0 the page, 1 the address, 2 the dial and 3 dust again. */
+const SHAPES = ["dust", "page", "address", "dial", "link"] as const;
+
+export type ShapeName = (typeof SHAPES)[number];
+
 export interface Frame {
-  stage: number;
-  /** How much of the dial has gone, from 0 to 1. */
+  from: ShapeName;
+  to: ShapeName;
+  /** How far the points have moved between the two shapes, from 0 to 1. */
+  amount: number;
+  /** How much of the time has gone, from 0 to 1. Wears the page and the dial. */
   spent: number;
+  /** How far the link has come apart, from 0 to 1. */
+  broken: number;
+  /** How far the page behind has turned from dark to light, from 0 to 1. */
+  dawn: number;
   time: number;
   /** In CSS pixels from the top left of the canvas. */
   center: [x: number, y: number];
@@ -44,6 +54,7 @@ export function createField(canvas: HTMLCanvasElement): Field | null {
     bind(gl, program, "aPage", shapes.page),
     bind(gl, program, "aAddress", shapes.address),
     bind(gl, program, "aDial", shapes.dial),
+    bind(gl, program, "aLink", shapes.link),
     bind(gl, program, "aSeed", shapes.seed),
   ];
   gl.enable(gl.BLEND);
@@ -55,7 +66,11 @@ export function createField(canvas: HTMLCanvasElement): Field | null {
     center: at("uCenter"),
     size: at("uSize"),
     dot: at("uDot"),
-    stage: at("uStage"),
+    from: at("uFrom"),
+    to: at("uTo"),
+    amount: at("uAmount"),
+    broken: at("uBroken"),
+    dawn: at("uDawn"),
     spent: at("uSpent"),
     time: at("uTime"),
     tilt: at("uTilt"),
@@ -81,7 +96,11 @@ export function createField(canvas: HTMLCanvasElement): Field | null {
       gl.uniform2f(uniforms.center, frame.center[0] * ratio, frame.center[1] * ratio);
       gl.uniform1f(uniforms.size, frame.size * ratio);
       gl.uniform1f(uniforms.dot, Math.max(1.6, (frame.size * ratio * 1.12) / rows));
-      gl.uniform1f(uniforms.stage, frame.stage);
+      gl.uniform1f(uniforms.from, SHAPES.indexOf(frame.from));
+      gl.uniform1f(uniforms.to, SHAPES.indexOf(frame.to));
+      gl.uniform1f(uniforms.amount, frame.amount);
+      gl.uniform1f(uniforms.broken, frame.broken);
+      gl.uniform1f(uniforms.dawn, frame.dawn);
       gl.uniform1f(uniforms.spent, frame.spent);
       gl.uniform1f(uniforms.time, frame.time);
       gl.uniform2f(uniforms.tilt, ...frame.tilt);

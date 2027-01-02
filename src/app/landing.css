@@ -3,11 +3,21 @@
     padding-block: clamp(5rem, 3.5rem + 5vw, 8.5rem);
   }
 
+  /* Comes up while the story is still turning to paper. */
+  .after-dawn {
+    position: relative;
+    margin-top: -38svh;
+  }
+
   /* The story: one canvas stays put while the chapters scroll over it. */
   .story {
     position: relative;
     margin-top: -4.5rem;
-    background: var(--color-night);
+    background: color-mix(
+      in oklab,
+      var(--color-night),
+      var(--color-paper) calc(var(--dawn, 0) * 100%)
+    );
     color: var(--color-ivory);
   }
 
@@ -57,11 +67,11 @@
   }
 
   .story-chapter {
-    height: 175svh;
+    height: 190svh;
   }
 
   .story-chapter:last-child {
-    height: 150svh;
+    height: 330svh;
   }
 
   .story-words {
@@ -112,6 +122,9 @@
     overflow: clip;
     overflow-clip-margin: 0.12em;
 
+    /* Only cut while rising. Later, letters have to be able to leave. */
+    animation: uncut 1ms 1400ms both;
+
     & > span {
       display: block;
       animation: rise 1100ms var(--ease-out-strong) backwards;
@@ -123,6 +136,15 @@
 
     &:nth-child(3) > span {
       animation-delay: 180ms;
+    }
+  }
+
+  @keyframes uncut {
+    from {
+      overflow: clip;
+    }
+    to {
+      overflow: visible;
     }
   }
 
@@ -143,29 +165,25 @@
     }
   }
 
-  /* Chapter words come into focus as they arrive and leave. */
+  /* Words come apart as their chapter scrolls away. --away goes from 0 to 1. */
+  .scatter {
+    --gone: clamp(0, (var(--away, 0) - var(--late) * 0.55) / 0.45, 1);
+    display: inline-block;
+    opacity: calc(1 - var(--gone));
+    transform: translate(calc(var(--gone) * var(--x)), calc(var(--gone) * var(--y)))
+      rotate(calc(var(--gone) * var(--turn))) scale(calc(1 - var(--gone) * 0.45));
+  }
+
+  .story-actions {
+    opacity: calc(1 - var(--away, 0) * 1.6);
+  }
+
+  .story-chapters > [data-away="true"] {
+    visibility: hidden;
+  }
+
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      .story-chapter {
-        view-timeline: --chapter block;
-      }
-
-      .story-words .wrap {
-        animation:
-          chapter-in linear both,
-          chapter-out linear forwards;
-        animation-timeline: --chapter;
-        animation-range:
-          entry 55% entry 100%,
-          exit 5% exit 50%;
-      }
-
-      .story-open .wrap {
-        animation: chapter-out linear forwards;
-        animation-timeline: view();
-        animation-range: exit 20% exit 65%;
-      }
-
       .details > div {
         animation: settle linear backwards;
         animation-timeline: view();
@@ -174,100 +192,137 @@
     }
   }
 
-  @keyframes chapter-in {
-    from {
-      opacity: 0;
-      filter: blur(8px);
-    }
-  }
-
-  @keyframes chapter-out {
-    to {
-      opacity: 0;
-      filter: blur(8px);
-    }
-  }
-
   /* The demo. */
   .demo {
-    display: grid;
     margin-top: clamp(2rem, 4vw, 3.25rem);
-    border: 1px solid var(--color-line);
-    border-radius: 14px;
-    background: var(--color-sheet);
-    overflow: clip;
 
-    @media (width >= 60rem) {
-      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    & .choices {
+      background: #2a2824;
+    }
+
+    & .choice:has(:checked) {
+      background: var(--color-ivory);
+      color: var(--color-night);
+    }
+
+    & .choice:has(:focus-visible) {
+      outline-color: var(--color-accent);
     }
   }
 
-  .demo-controls {
-    padding: clamp(1.25rem, 3.4vw, 2.75rem);
+  .demo-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .btn-night {
+    border-color: #4b473f;
+
+    &:hover {
+      border-color: var(--color-ivory);
+      background: var(--color-ivory);
+      color: var(--color-night);
+    }
+  }
+
+  .demo-main {
+    display: grid;
+    align-items: end;
+    gap: 2rem clamp(2rem, 5vw, 5rem);
+    margin-block: clamp(1.25rem, 2.5vw, 2rem) clamp(1.75rem, 3.5vw, 2.75rem);
+
+    @media (width >= 60rem) {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
   }
 
   .demo-time {
     display: flex;
-    gap: clamp(1.1rem, 4vw, 2.75rem);
-    margin-block: clamp(2rem, 4.5vw, 3.5rem) clamp(1.5rem, 3vw, 2.25rem);
+    gap: clamp(1.5rem, 4vw, 3.25rem);
+
+    @media (width < 60rem) {
+      order: 1;
+    }
   }
 
   .demo-unit {
     display: block;
-    margin-top: 0.5rem;
-    font-size: 0.9375rem;
-    color: var(--color-ink-soft);
+    margin-top: 0.75rem;
+    color: var(--color-ivory-soft);
   }
 
-  .rolling {
+  .demo-time .rolling {
+    font-size: clamp(5rem, 1.5rem + 11vw, 11.5rem);
+  }
+
+  .demo-visitor {
+    display: grid;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+
+  .demo-field {
+    height: clamp(15rem, 27vw, 21rem);
+  }
+
+  .demo-view {
+    grid-area: 1 / 1;
     display: flex;
-    height: 1em;
-    overflow: clip;
-    font-size: clamp(3.1rem, 1.6rem + 5.6vw, 6.25rem);
-    line-height: 1;
-    font-weight: 500;
-    letter-spacing: -0.05em;
-    font-variant-numeric: tabular-nums;
-  }
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    transition:
+      opacity 420ms,
+      filter 420ms,
+      transform 620ms var(--ease-out-strong);
 
-  .rolling-place > span {
-    display: block;
-    transition: translate 650ms var(--ease-out-strong);
-
-    & > span {
-      display: block;
-      height: 1em;
+    &[data-shown="false"] {
+      opacity: 0;
+      filter: blur(8px);
+      transform: translateY(8px);
     }
-  }
-
-  .rolling-place:last-child > span {
-    transition-duration: 480ms;
   }
 
   .scrub {
     position: relative;
-    color: var(--color-ink);
 
     & .scale {
-      --tall: 4.75rem;
+      --tall: clamp(4rem, 7vw, 5.75rem);
     }
 
-    /* Follows the handle, so it has to keep up with the pointer. */
     & .scale span {
-      transition-duration: 200ms, 200ms;
+      /* Follows the handle, so it has to keep up with the pointer. */
+      transition-duration: 180ms, 200ms;
+      background: color-mix(
+        in oklab,
+        var(--color-ivory),
+        var(--color-accent) calc(var(--lift) * 100%)
+      );
+    }
+
+    /* Half the marks is plenty on a narrow screen. */
+    @media (width < 48rem) {
+      & .scale span:nth-child(even) {
+        display: none;
+      }
     }
 
     & input {
       appearance: none;
       position: absolute;
-      inset: -0.5rem -11px;
-      width: calc(100% + 22px);
-      height: calc(100% + 1rem);
+      inset: -0.75rem -14px;
+      width: calc(100% + 28px);
+      height: calc(100% + 1.5rem);
       background: none;
       cursor: ew-resize;
       touch-action: pan-y;
 
       &:disabled {
+        opacity: 0;
         cursor: default;
       }
 
@@ -277,47 +332,27 @@
 
       &::-webkit-slider-thumb {
         appearance: none;
-        width: 22px;
+        width: 28px;
         height: 100%;
-        background: linear-gradient(var(--color-rust) 0 0) 50% 50% / 3px 100% no-repeat;
+        background:
+          radial-gradient(circle at 50% 7px, var(--color-accent) 6.5px, transparent 7px),
+          linear-gradient(var(--color-accent) 0 0) 50% 100% / 2px calc(100% - 7px) no-repeat;
       }
 
       &::-moz-range-thumb {
-        width: 22px;
+        width: 28px;
         height: 100%;
         border: 0;
         border-radius: 0;
-        background: linear-gradient(var(--color-rust) 0 0) 50% 50% / 3px 100% no-repeat;
+        background:
+          radial-gradient(circle at 50% 7px, var(--color-accent) 6.5px, transparent 7px),
+          linear-gradient(var(--color-accent) 0 0) 50% 100% / 2px calc(100% - 7px) no-repeat;
       }
 
       &:focus-visible {
         outline-offset: 2px;
-        border-radius: 6px;
+        border-radius: 8px;
       }
-    }
-  }
-
-  .demo-visitor {
-    display: flex;
-    flex-direction: column;
-    gap: 2.5rem;
-    min-height: 23rem;
-    padding: clamp(1.25rem, 3.4vw, 2.75rem);
-    background: #ece7dc;
-  }
-
-  .demo-view {
-    grid-area: 1 / 1;
-    align-self: center;
-    transition:
-      opacity 420ms,
-      filter 420ms,
-      transform 620ms var(--ease-out-strong);
-
-    &[data-shown="false"] {
-      opacity: 0;
-      filter: blur(10px);
-      transform: scale(0.97);
     }
   }
 
@@ -395,6 +430,10 @@
   .rise > span,
   .rise-late {
     animation: fade-in 300ms ease-out;
+  }
+
+  .scatter {
+    transform: none;
   }
 
   .rolling-place > span,

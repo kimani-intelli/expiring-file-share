@@ -10,10 +10,15 @@ export interface Shapes {
   address: Float32Array;
   /** x, y, position around the dial from 0 to 1, accent */
   dial: Float32Array;
+  /** x, y, z, brightness. Negative brightness marks the link that breaks. */
+  link: Float32Array;
   seed: Float32Array;
 }
 
-type Point = [x: number, y: number, value: number, accent: number];
+/** Which way the chain runs, in radians. The shader pulls it apart along this. */
+export const LINK_ANGLE = -0.55;
+
+type Point = [number, number, number, number];
 
 export const PAGE_RATIO = 0.76;
 const DIAL_TICKS = 60;
@@ -23,9 +28,10 @@ export function createShapes(rows: number, fontFamily: string): Shapes {
   const count = page.length;
   const address = sampleAddress(count, fontFamily);
   const dial = sampleDial(count);
+  const link = sampleLink(count);
 
   // Left to right in every shape, so points flow across instead of crossing over.
-  for (const points of [page, address, dial]) points.sort((a, b) => a[0] - b[0]);
+  for (const points of [page, address, dial, link]) points.sort((a, b) => a[0] - b[0]);
 
   const random = createRandom(7);
   return {
@@ -33,6 +39,7 @@ export function createShapes(rows: number, fontFamily: string): Shapes {
     page: new Float32Array(page.flat()),
     address: new Float32Array(address.flat()),
     dial: new Float32Array(dial.flat()),
+    link: new Float32Array(link.flat()),
     seed: Float32Array.from({ length: count * 4 }, random),
   };
 }
@@ -127,6 +134,57 @@ function sampleDial(count: number): Point[] {
       tick / DIAL_TICKS,
       0,
     ];
+  });
+}
+
+/** Two chain links, threaded through each other at right angles. */
+function sampleLink(count: number): Point[] {
+  const random = createRandom(31);
+  const tube = 0.05;
+  const bend = 0.125;
+  const straight = 0.15;
+  const around = Math.PI * bend;
+  const total = 2 * (2 * straight + around);
+  const light = [-0.42, -0.62, 0.66];
+  const cos = Math.cos(LINK_ANGLE);
+  const sin = Math.sin(LINK_ANGLE);
+
+  return Array.from({ length: count }, (_, index) => {
+    const isFirst = index % 2 === 0;
+
+    // A place along the loop, and which way is outward there.
+    let along = random() * total;
+    let u: number, v: number, outU: number, outV: number;
+    if (along < 2 * straight) {
+      [u, v, outU, outV] = [along - straight, -bend, 0, -1];
+    } else if ((along -= 2 * straight) < around) {
+      const turn = along / bend;
+      [outU, outV] = [Math.sin(turn), -Math.cos(turn)];
+      [u, v] = [straight + outU * bend, outV * bend];
+    } else if ((along -= around) < 2 * straight) {
+      [u, v, outU, outV] = [straight - along, bend, 0, 1];
+    } else {
+      const turn = (along - 2 * straight) / bend;
+      [outU, outV] = [-Math.sin(turn), Math.cos(turn)];
+      [u, v] = [-straight + outU * bend, outV * bend];
+    }
+
+    // Then a place on the surface of the tube around it.
+    const spin = random() * Math.PI * 2;
+    const normal = [outU * Math.cos(spin), outV * Math.cos(spin), Math.sin(spin)];
+    const place = [u + normal[0] * tube, v + normal[1] * tube, normal[2] * tube];
+    if (!isFirst) {
+      [place[1], place[2]] = [-place[2], place[1]];
+      [normal[1], normal[2]] = [-normal[2], normal[1]];
+    }
+    place[0] += isFirst ? -0.185 : 0.185;
+
+    const rotate = ([x, y, z]: number[]) => [x * cos - y * sin, x * sin + y * cos, z];
+    const [x, y, z] = rotate(place);
+    const facing = rotate(normal);
+    const lit = facing.reduce((sum, part, axis) => sum + part * light[axis], 0);
+    const brightness = Math.max(0.06, 0.2 + lit * 0.85) * (facing[2] < -0.15 ? 0.25 : 1);
+    return [x, y, z, isFirst ? -brightness : brightness];
   });
 }
 

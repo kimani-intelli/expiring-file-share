@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { CheckIcon, CopyIcon } from "@/components/icons";
 import { TimeScale } from "@/components/time-scale";
+import { atLeast } from "@/lib/at-least";
 import type { ShareLink } from "@/lib/links";
 import { routes } from "@/lib/routes";
 import { formatTimeLeft, getShareLeft } from "@/lib/time-left";
@@ -22,7 +23,7 @@ export function LinkRow({ link, fileName }: { link: ShareLink; fileName: string 
     setError(null);
     startTransition(async () => {
       try {
-        const result = await turnOffLink(link.id);
+        const result = await atLeast(850, turnOffLink(link.id));
         if (!result.ok) setError(result.error);
       } catch {
         setError("The link is still on. Try again.");
@@ -31,7 +32,7 @@ export function LinkRow({ link, fileName }: { link: ShareLink; fileName: string 
   }
 
   return (
-    <li className="link-row">
+    <li className="link-row" data-ending={isPending}>
       <div>
         <TimeScale shareLeft={isPending ? 0 : shareLeft} />
         <time

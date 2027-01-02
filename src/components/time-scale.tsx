@@ -1,31 +1,31 @@
 import type { CSSProperties } from "react";
 
-export const SCALE_TICKS = 60;
-
 /**
  * A ruler of the time a link has left. It is only a picture, so always write the
- * time next to it. With `focus`, ticks near that point stand taller.
+ * time next to it. With `focus`, marks near that one stand taller.
  */
 export function TimeScale({
   shareLeft,
+  marks = 60,
   focus,
   className = "",
 }: {
   shareLeft: number;
+  marks?: number;
   focus?: number;
   className?: string;
 }) {
-  const left = Math.ceil(shareLeft * SCALE_TICKS);
+  const left = Math.ceil(shareLeft * marks);
   return (
     <div aria-hidden="true" className={`scale ${className}`}>
-      {Array.from({ length: SCALE_TICKS }, (_, index) => (
+      {Array.from({ length: marks }, (_, index) => (
         <span
           key={index}
           data-left={index < left}
-          data-major={index % 5 === 0}
+          data-major={index % 10 === 0}
           style={
             {
-              "--order": index,
+              "--order": index / marks,
               "--lift": focus === undefined ? 0 : getLift(index, focus).toFixed(3),
             } as CSSProperties
           }
@@ -36,6 +36,6 @@ export function TimeScale({
 }
 
 function getLift(index: number, focus: number): number {
-  const distance = (index + 0.5 - focus) / 4;
+  const distance = (index + 0.5 - focus) / 7;
   return Math.exp(-distance * distance);
 }

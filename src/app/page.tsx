@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
 import Link from "next/link";
 import { PlusIcon } from "@/components/icons";
 import { Demo } from "@/components/landing/demo";
+import { ScatterText } from "@/components/landing/scatter-text";
 import { Story } from "@/components/landing/story";
 import { SiteFooter } from "@/components/site-footer";
 import { routes } from "@/lib/routes";
@@ -35,7 +35,8 @@ const QUESTIONS = [
 
 export default function Home() {
   return (
-    <>
+    // One element, so Next.js scrolls to the top of the page when it opens.
+    <div>
       <main id="main">
         <Story>
           <div className="story-open">
@@ -46,9 +47,11 @@ export default function Home() {
                 <Rise>itself down.</Rise>
               </h1>
               <p className="story-lede rise-late">
-                Send a private file with a link that expires after an hour, a day or a week.
+                <ScatterText by="word">
+                  Send a private file with a link that expires after an hour, a day or a week.
+                </ScatterText>
               </p>
-              <div className="rise-late mt-9 flex flex-wrap items-center gap-x-7 gap-y-3">
+              <div className="story-actions rise-late mt-9 flex flex-wrap items-center gap-x-7 gap-y-3">
                 <Link href={routes.signUp} className="btn btn-ivory">
                   Share a file
                 </Link>
@@ -58,22 +61,23 @@ export default function Home() {
               </div>
             </div>
           </div>
-          <Chapter title="Every link is a long random address.">
-            It can’t be guessed, and it opens one file. Nothing else you’ve uploaded is behind it.
-          </Chapter>
-          <Chapter title="You decide how long it lasts.">
-            An hour, 24 hours or 7 days. The countdown starts when you make the link, and you can
-            turn it off sooner.
-          </Chapter>
-          <Chapter title="Then there’s nothing to find.">
-            Anyone who opens it later gets a short message, and no details about the file. You
-            still have your copy.
-          </Chapter>
+          <Chapter
+            title="Every link is a long random address."
+            text="It can’t be guessed, and it opens one file. Nothing else you’ve uploaded is behind it."
+          />
+          <Chapter
+            title="You decide how long it lasts."
+            text="An hour, 24 hours or 7 days. The countdown starts when you make the link, and you can turn it off sooner."
+          />
+          <Chapter
+            title="Then there’s nothing to find."
+            text="Anyone who opens it later gets a short message, and no details about the file. You still have your copy."
+          />
         </Story>
 
-        <section id="try-it" aria-labelledby="try-it-title" className="wrap section">
+        <section id="try-it" aria-labelledby="try-it-title" className="after-dawn wrap section">
           <h2 id="try-it-title" className="title">
-            Try it yourself
+            Move time and watch the link go.
           </h2>
           <Demo />
         </section>
@@ -112,8 +116,8 @@ export default function Home() {
           </div>
         </section>
 
-        <section aria-labelledby="start-title" className="on-dark bg-night text-ivory">
-          <div className="wrap flex flex-wrap items-end justify-between gap-x-12 gap-y-9 py-24 sm:py-32">
+        <section aria-labelledby="start-title" className="wrap pb-10">
+          <div className="panel on-dark flex flex-wrap items-end justify-between gap-x-12 gap-y-9 pt-28 sm:pt-44">
             <h2 id="start-title" className="display max-w-[12ch]">
               Send your first file.
             </h2>
@@ -124,26 +128,32 @@ export default function Home() {
         </section>
       </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }
 
 /** One line of the headline, lifted into place from behind an edge. */
-function Rise({ children }: { children: ReactNode }) {
+function Rise({ children }: { children: string }) {
   return (
     <span className="rise">
-      <span>{children} </span>
+      <span>
+        <ScatterText>{children}</ScatterText>
+      </span>
     </span>
   );
 }
 
-function Chapter({ title, children }: { title: string; children: ReactNode }) {
+function Chapter({ title, text }: { title: string; text: string }) {
   return (
     <div className="story-chapter">
       <div className="story-words">
         <div className="wrap">
-          <h2 className="title">{title}</h2>
-          <p className="story-lede">{children}</p>
+          <h2 className="title">
+            <ScatterText>{title}</ScatterText>
+          </h2>
+          <p className="story-lede">
+            <ScatterText by="word">{text}</ScatterText>
+          </p>
         </div>
       </div>
     </div>

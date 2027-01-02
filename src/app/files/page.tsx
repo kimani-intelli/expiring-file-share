@@ -35,7 +35,7 @@ export default async function FilesPage() {
           />
         </div>
       </div>
-      <div className="mt-8 mb-10">
+      <div className="mt-7 mb-6">
         <UploadForm />
       </div>
       <FileList files={files} links={links} />

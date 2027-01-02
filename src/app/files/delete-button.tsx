@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { TrashIcon } from "@/components/icons";
+import { atLeast } from "@/lib/at-least";
 import { removeFile } from "./actions";
 
 /** Asks in place before deleting, because a deleted file can't come back. */
@@ -21,7 +22,7 @@ export function DeleteButton({ fileId, fileName }: { fileId: string; fileName: s
     setError(null);
     startTransition(async () => {
       try {
-        const result = await removeFile(fileId);
+        const result = await atLeast(500, removeFile(fileId));
         if (!result.ok) setError(result.error);
       } catch {
         setError("It wasn’t deleted. Try again.");
@@ -47,6 +48,7 @@ export function DeleteButton({ fileId, fileName }: { fileId: string; fileName: s
     <div
       role="group"
       aria-label={`Delete ${fileName}?`}
+      data-ending={isPending}
       onKeyDown={(event) => event.key === "Escape" && !isPending && keep()}
       className="fade-in flex flex-wrap items-center gap-x-4 gap-y-2"
     >

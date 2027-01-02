@@ -1,7 +1,9 @@
 "use client";
 
 import { useRef, useState, type DragEvent } from "react";
+import { FileField } from "@/components/field/file-field";
 import { UploadIcon } from "@/components/icons";
+import { RollingNumber } from "@/components/rolling-number";
 import { ACCEPTED_EXTENSIONS, checkFile } from "@/lib/file-rules";
 import { finishUpload, prepareUpload } from "./actions";
 import { sendFile } from "./send-file";
@@ -54,61 +56,69 @@ export function UploadForm() {
       }}
       onDrop={drop}
       data-over={isOver}
-      className="tray"
+      className="tray panel on-dark"
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
-        <div>
-          <p className="text-lg font-semibold tracking-[-0.018em]">
-            {isOver ? (
-              "Drop to upload"
-            ) : (
-              <>
-                <span className="pointer-coarse:hidden">Drop a file here</span>
-                <span className="hidden pointer-coarse:inline">Add a file</span>
-              </>
-            )}
-          </p>
-          <p id="file-help" className="tray-help mt-0.5 text-ink-soft">
-            Documents, images, text, CSV or ZIP, up to 50 MB.
-          </p>
-        </div>
-        <label className="btn btn-ink has-disabled:opacity-60" data-busy={isUploading}>
-          <UploadIcon />
-          {isUploading ? "Uploading..." : "Choose a file"}
-          <input
-            ref={inputRef}
-            id="file"
-            type="file"
-            accept={ACCEPTED_EXTENSIONS}
-            aria-describedby="file-help"
-            disabled={isUploading}
-            onChange={(event) => upload(event.target.files?.[0])}
-            className="sr-only"
-          />
-        </label>
-      </div>
-
-      {isUploading && (
-        <div className="fade-in mt-6">
-          <div className="flex justify-between gap-4 font-medium">
-            <span className="truncate">{status.name}</span>
-            <span className="tabular-nums">{Math.round(status.progress * 100)}%</span>
+      <div className="tray-words">
+        {isUploading ? (
+          <div key="busy" className="fade-in">
+            <p className="tray-percent">
+              <RollingNumber value={Math.min(99, Math.round(status.progress * 100))} />
+              <span aria-hidden="true">%</span>
+            </p>
+            <p className="mt-3 truncate text-lg">{status.name}</p>
+            <progress
+              aria-label={`Uploading ${status.name}`}
+              value={status.progress}
+              className="sr-only"
+            />
           </div>
-          <progress
-            aria-label={`Uploading ${status.name}`}
-            value={status.progress}
-            className="bar mt-2"
-          />
+        ) : (
+          <div key="ready" className="fade-in">
+            <p className="title">
+              {isOver ? (
+                "Let go to upload."
+              ) : (
+                <>
+                  <span className="pointer-coarse:hidden">Drop a file here.</span>
+                  <span className="hidden pointer-coarse:inline">Add a file.</span>
+                </>
+              )}
+            </p>
+            <p id="file-help" className="mt-3 text-ivory-soft">
+              Documents, images, text, CSV or ZIP, up to 50 MB.
+            </p>
+          </div>
+        )}
+        <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <label className="btn btn-ivory has-disabled:opacity-50" data-busy={isUploading}>
+            <UploadIcon />
+            {isUploading ? "Uploading..." : "Choose a file"}
+            <input
+              ref={inputRef}
+              id="file"
+              type="file"
+              accept={ACCEPTED_EXTENSIONS}
+              aria-describedby="file-help"
+              disabled={isUploading}
+              onChange={(event) => upload(event.target.files?.[0])}
+              className="sr-only"
+            />
+          </label>
+          <p role="status" className="text-ivory-soft">
+            {status.state === "done" && status.message}
+          </p>
         </div>
-      )}
-      <p role="status" className="font-medium not-empty:mt-4">
-        {status.state === "done" && status.message}
-      </p>
-      {status.state === "error" && (
-        <p role="alert" className="mt-4 font-semibold text-rust">
-          {status.message}
-        </p>
-      )}
+        {status.state === "error" && (
+          <p role="alert" className="mt-4 font-semibold text-accent">
+            {status.message}
+          </p>
+        )}
+      </div>
+      {/* The page comes together as the file goes up. */}
+      <FileField
+        formed={isUploading ? 0.1 + status.progress * 0.9 : isOver ? 1 : 0.84}
+        className="tray-field"
+      />
     </form>
   );
 }

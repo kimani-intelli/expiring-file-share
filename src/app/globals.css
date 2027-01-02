@@ -44,7 +44,7 @@
   }
 
   .on-dark :focus-visible,
-  .story :focus-visible {
+  .starts-dark :focus-visible {
     outline-color: var(--color-accent);
   }
 
@@ -96,14 +96,16 @@
       background-color 300ms,
       color 300ms;
 
-    body:has(.story) & {
-      background: linear-gradient(var(--color-night) 55%, transparent);
+    /* Dark pages say so once they run. Until then the page's class decides. */
+    html[data-header="dark"] &,
+    html:not([data-header]) body:has(.starts-dark) & {
+      background: transparent;
       color: var(--color-ivory);
     }
 
-    html[data-header="light"] body:has(.story) & {
-      background: var(--color-paper);
-      color: var(--color-ink);
+    /* Dark text, while the landing page is still turning to paper. */
+    html[data-header="clear"] & {
+      background: transparent;
     }
   }
 
@@ -112,7 +114,8 @@
     border-color: var(--color-ink);
     color: var(--color-sheet);
 
-    html:not([data-header="light"]) body:has(.story) & {
+    html[data-header="dark"] &,
+    html:not([data-header]) body:has(.starts-dark) & {
       background: var(--color-ivory);
       border-color: var(--color-ivory);
       color: var(--color-night);
@@ -286,7 +289,7 @@
         transform 420ms var(--ease-out-strong),
         opacity 300ms;
       animation: mark-in 700ms var(--ease-out-strong) backwards;
-      animation-delay: calc(var(--order) * 8ms);
+      animation-delay: calc(var(--order) * 480ms);
     }
 
     & span[data-major="true"] {
@@ -302,6 +305,42 @@
   @keyframes mark-in {
     from {
       transform: scaleY(0);
+    }
+  }
+
+  .panel {
+    padding: clamp(1.1rem, 3.2vw, 2.75rem);
+    border-radius: 18px;
+    background: var(--color-night);
+    color: var(--color-ivory);
+  }
+
+  .rolling {
+    display: flex;
+    height: 1em;
+    overflow: clip;
+    line-height: 1;
+    font-weight: 460;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Each digit has its own column, so none can overlap or be cut off. */
+  .rolling-place {
+    width: 0.63em;
+    text-align: center;
+
+    & > span {
+      display: block;
+      transition: translate 650ms var(--ease-out-strong);
+    }
+
+    & > span > span {
+      display: block;
+      height: 1em;
+    }
+
+    &:last-child > span {
+      transition-duration: 480ms;
     }
   }
 

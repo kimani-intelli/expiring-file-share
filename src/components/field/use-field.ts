@@ -1,12 +1,17 @@
 "use client";
 
-import { useEffect, type RefObject } from "react";
-import { createField, type Frame } from "./field";
+import { useEffect, useRef, type RefObject } from "react";
+import { createField, type Frame, type ShapeName } from "./field";
 
 /** What a scene asks for. The hook eases towards it. */
-export type Target = Pick<Frame, "stage" | "spent" | "center" | "size"> & { yaw: number };
-
-const INTRO_STAGE = -1;
+export interface Target extends Pick<Frame, "spent" | "broken" | "center" | "size"> {
+  /** A place along the path. 1.5 is halfway from its second shape to its third. */
+  stage: number;
+  yaw: number;
+  /** How far the shape turns from side to side by itself. */
+  sway: number;
+  dawn?: number;
+}
 
 /**
  * Runs the point field on a canvas while it is on screen. `getTarget` is called
@@ -14,10 +19,20 @@ const INTRO_STAGE = -1;
  */
 export function useField(
   canvasRef: RefObject<HTMLCanvasElement | null>,
+  path: readonly ShapeName[],
   getTarget: (width: number, height: number) => Target,
   onFrame?: (now: Target) => void,
 ) {
+  // Kept in a ref, so a new target doesn't start the field again.
+  const scene = useRef({ getTarget, onFrame, redraw: () => {} });
   useEffect(() => {
+    scene.current.getTarget = getTarget;
+    scene.current.onFrame = onFrame;
+    scene.current.redraw();
+  }, [getTarget, onFrame]);
+
+  useEffect(() => {
+    const current = scene.current;
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -38,20 +53,27 @@ export function useField(
       last = timestamp;
       if (!isStill) time += delta;
 
-      const target = getTarget(canvas.clientWidth, canvas.clientHeight);
+      const target = current.getTarget(canvas.clientWidth, canvas.clientHeight);
       const ease = (speed: number) => (isStill ? 1 : 1 - Math.exp(-delta * speed));
-      now ??= { ...target, stage: isStill ? target.stage : INTRO_STAGE };
-      const isArriving = now.stage < 0;
-      // The first page gathers at a steady pace. After that it follows the scroll.
+      now ??= { ...target, stage: isStill ? target.stage : 0, broken: 0 };
+      const isArriving = now.stage < 1;
+      // The first shape gathers at a steady pace. After that it follows along.
       const stage = isStill
         ? Math.round(target.stage)
-        : isArriving
+        : isArriving && target.stage > now.stage
           ? Math.min(target.stage, now.stage + delta * 0.62)
           : now.stage + (target.stage - now.stage) * ease(6);
       const glide = ease(5);
       now = {
         stage,
-        spent: now.spent + (target.spent - now.spent) * ease(7),
+        spent: now.spent + (target.spent - now.spent) * ease(9),
+        // The link has to be whole before it can break.
+        broken:
+          target.broken && Math.abs(stage - target.stage) > 0.06
+            ? now.broken
+            : now.broken + (target.broken - now.broken) * ease(target.broken ? 2.6 : 8),
+        sway: target.sway,
+        dawn: target.dawn ?? 0,
         size: now.size + (target.size - now.size) * glide,
         yaw: now.yaw + (target.yaw - now.yaw) * glide,
         center: [
@@ -70,20 +92,30 @@ export function useField(
       pointer.yaw += (lean[0] - pointer.yaw) * ease(3);
       pointer.pitch += (lean[1] - pointer.pitch) * ease(3);
 
+      const step = Math.min(Math.floor(now.stage), path.length - 2);
       field.draw({
-        ...now,
+        from: path[step],
+        to: path[step + 1],
+        amount: now.stage - step,
+        spent: now.spent,
+        broken: now.broken,
+        dawn: now.dawn ?? 0,
+        center: now.center,
+        size: now.size,
         time,
-        tilt: [now.yaw + pointer.yaw + Math.sin(time * 0.35) * 0.05, pointer.pitch],
+        tilt: [now.yaw + pointer.yaw + Math.sin(time * 0.45) * now.sway, pointer.pitch],
         pointer: [pointer.x, pointer.y],
         push: pointer.push,
       });
-      onFrame?.(now);
+      current.onFrame?.(now);
       if (!isStill) schedule();
     }
 
     function schedule() {
       if (!request && !isStopped) request = requestAnimationFrame(tick);
     }
+
+    current.redraw = schedule;
 
     function follow(event: PointerEvent) {
       if (isStill || event.pointerType !== "mouse" || !canvas) return;
@@ -119,6 +151,7 @@ export function useField(
 
     return () => {
       isStopped = true;
+      current.redraw = () => {};
       cancelAnimationFrame(request);
       resizes.disconnect();
       views.disconnect();
@@ -127,5 +160,5 @@ export function useField(
       window.removeEventListener("scroll", schedule);
       field?.destroy();
     };
-  }, [canvasRef, getTarget, onFrame]);
+  }, [canvasRef, path]);
 }

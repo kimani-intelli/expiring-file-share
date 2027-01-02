@@ -6,9 +6,9 @@ export default function FilesLoading() {
         Loading your files
       </p>
       <div aria-hidden="true" className="mt-8 space-y-4">
-        <div className="waiting mb-10 h-34" />
-        <div className="waiting h-36" />
-        <div className="waiting h-36" />
+        <div className="waiting mb-6 h-72 rounded-[18px]" />
+        <div className="waiting h-28" />
+        <div className="waiting h-28" />
       </div>
     </main>
   );
