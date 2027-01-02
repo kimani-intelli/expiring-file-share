@@ -235,6 +235,12 @@
     }
   }
 
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
   /* Segmented choice, built on real radio buttons. */
   .choices {
     display: inline-flex;

@@ -513,6 +513,16 @@
     overflow: clip;
   }
 
+  /* Fades over the file while the file forms, so there is never an empty screen. */
+  .shared[data-leaving="true"] {
+    position: fixed;
+    inset-inline: 0;
+    z-index: 6;
+    margin-top: 0;
+    pointer-events: none;
+    animation: fade-out 400ms ease-in-out 120ms both;
+  }
+
   .shared-main {
     display: grid;
     align-items: center;
@@ -576,6 +586,21 @@
     background: var(--color-night);
     color: var(--color-ivory);
 
+  }
+
+  /* Laid out behind the cover, in the place it will have, so it can be drawn. */
+  .viewer-root[data-waiting="true"] {
+    position: absolute;
+    inset: 0 0 auto;
+    visibility: hidden;
+
+    & .viewer {
+      margin-top: 0;
+    }
+
+    & .viewer-bar {
+      animation: none;
+    }
   }
 
   .viewer-root[data-view-only="true"] {
