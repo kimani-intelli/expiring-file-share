@@ -24,7 +24,7 @@ const QUESTIONS = [
   {
     question: "What if they’ve already downloaded the file?",
     answer:
-      "They keep their copy. An expired link stops new downloads, but it can’t take back a file someone already has.",
+      "They keep their copy. An expired link stops new downloads, but it can’t take back a file someone already has. For images, PDFs and text, turn on Self-destruct instead. They can look at the file but not download it, and it falls apart when the time is up.",
   },
   {
     question: "What happens to my file when the link expires?",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { canView } from "@/lib/file-rules";
 import { getExpiry, parseLifetime, PRESETS, UNITS, type UnitName } from "@/lib/lifetimes";
 import { useNow } from "@/lib/use-now";
 
@@ -23,16 +24,18 @@ export function MakeLink({
   isOpen: boolean;
   /** The lifetime being made right now, in minutes. */
   making: number | null;
-  onMake: (minutes: number) => void;
+  onMake: (minutes: number, isViewOnly: boolean) => void;
 }) {
   const id = useId();
   const firstRef = useRef<HTMLButtonElement>(null);
   const amountRef = useRef<HTMLInputElement>(null);
+  const [isViewOnly, setIsViewOnly] = useState(false);
   const [isCustom, setIsCustom] = useState(false);
   const [amount, setAmount] = useState("30");
   const [unit, setUnit] = useState<UnitName>("minutes");
   const now = useNow();
   const minutes = parseLifetime(amount, unit);
+  const make = (lifetime: number) => onMake(lifetime, isViewOnly);
 
   useEffect(() => {
     if (isOpen) firstRef.current?.focus({ preventScroll: true });
@@ -45,7 +48,7 @@ export function MakeLink({
   function submit(event: FormEvent) {
     event.preventDefault();
     if (minutes === null) amountRef.current?.focus();
-    else onMake(minutes);
+    else make(minutes);
   }
 
   return (
@@ -59,7 +62,7 @@ export function MakeLink({
               ref={index === 0 ? firstRef : undefined}
               type="button"
               disabled={making !== null}
-              onClick={() => onMake(preset.minutes)}
+              onClick={() => make(preset.minutes)}
               className="btn btn-night btn-small"
             >
               {making === preset.minutes && !isCustom ? "Making it..." : preset.label}
@@ -125,6 +128,28 @@ export function MakeLink({
           </div>
         </form>
       </div>
+
+      {canView(fileName) ? (
+        <label className="self-destruct">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={isViewOnly}
+            disabled={making !== null}
+            onChange={(event) => setIsViewOnly(event.target.checked)}
+          />
+          <span>
+            <span className="font-semibold">Self-destruct</span>
+            <span className="block text-ivory-soft">
+              They can look at it but not download it, and it falls apart when the time is up.
+            </span>
+          </span>
+        </label>
+      ) : (
+        <p className="pt-4 text-ivory-soft">
+          Images, PDFs and text files can also self-destruct. This type can only be downloaded.
+        </p>
+      )}
     </div>
   );
 }

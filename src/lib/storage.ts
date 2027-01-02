@@ -5,6 +5,7 @@ import {
   HeadObjectCommand,
   ListObjectsV2Command,
   NotFound,
+  PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
 import { createPresignedPost } from "@aws-sdk/s3-presigned-post";
@@ -78,6 +79,34 @@ export function createDownloadUrl(path: string, fileName: string): Promise<strin
       ResponseContentDisposition: getContentDisposition(fileName),
     }),
     { expiresIn: DOWNLOAD_SECONDS },
+  );
+}
+
+/** A short-lived address for an encrypted copy. It is no use without the key. */
+export function createCopyUrl(path: string): Promise<string> {
+  return getSignedUrl(
+    getClient(),
+    new GetObjectCommand({ Bucket: requireEnv("BUCKET"), Key: path }),
+    { expiresIn: DOWNLOAD_SECONDS },
+  );
+}
+
+export async function readStoredFile(path: string): Promise<Uint8Array> {
+  const { Body } = await getClient().send(
+    new GetObjectCommand({ Bucket: requireEnv("BUCKET"), Key: path }),
+  );
+  if (!Body) throw new Error("The stored file is empty.");
+  return Body.transformToByteArray();
+}
+
+export async function writeStoredFile(path: string, body: Uint8Array): Promise<void> {
+  await getClient().send(
+    new PutObjectCommand({
+      Bucket: requireEnv("BUCKET"),
+      Key: path,
+      Body: body,
+      ContentType: "application/octet-stream",
+    }),
   );
 }
 

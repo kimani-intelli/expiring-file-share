@@ -50,6 +50,13 @@ export function checkFile(file: { name: string; size: number }): FileCheck {
   return { ok: true, name, mimeType: TYPES_BY_EXTENSION[extension] };
 }
 
+const VIEWABLE = new Set(["csv", "gif", "jpeg", "jpg", "pdf", "png", "txt", "webp"]);
+
+/** Whether the app can show this file itself. Browsers can't open the others. */
+export function canView(name: string): boolean {
+  return name.includes(".") && VIEWABLE.has(name.split(".").pop()!.toLowerCase());
+}
+
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${round(bytes / 1024)} KB`;

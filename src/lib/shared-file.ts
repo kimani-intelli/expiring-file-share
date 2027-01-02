@@ -10,5 +10,7 @@ export async function openSharedFile(token: string): Promise<SharedFile | null> 
   if (!isLinkToken(token)) return null;
   const file = await findSharedFile(db, token);
   if (!file || getLinkStatus(file, new Date()) !== "active") return null;
+  // A view-only link without its copy has nothing left to show.
+  if (file.isViewOnly && !file.copy) return null;
   return file;
 }

@@ -1,4 +1,5 @@
-// Lets browsers on the given sites upload to the bucket. Replaces earlier rules.
+// Lets browsers on the given sites use the bucket: POST to upload, and GET to
+// open the encrypted copy behind a view-only link. Replaces earlier rules.
 // Usage: npm run bucket:setup -- https://example.com
 import { PutBucketCorsCommand, S3Client } from "@aws-sdk/client-s3";
 
@@ -24,7 +25,7 @@ await client.send(
     CORSConfiguration: {
       CORSRules: [
         {
-          AllowedMethods: ["POST"],
+          AllowedMethods: ["POST", "GET"],
           AllowedOrigins: allowedOrigins,
           AllowedHeaders: ["*"],
           // Railway rejects a rule without this. Browsers cache the answer for an hour.
@@ -34,4 +35,4 @@ await client.send(
     },
   }),
 );
-console.log(`Uploads are allowed from: ${allowedOrigins.join(", ")}`);
+console.log(`Uploads and viewing are allowed from: ${allowedOrigins.join(", ")}`);

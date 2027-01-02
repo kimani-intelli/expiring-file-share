@@ -45,12 +45,12 @@ export function FileRow({
       ? Math.max(...links.map((link) => getShareLeft(link.createdAt, link.expiresAt, now)))
       : null;
 
-  function create(minutes: number) {
+  function create(minutes: number, isViewOnly: boolean) {
     setError(null);
     setMaking(minutes);
     startTransition(async () => {
       try {
-        const result = await shareFile({ fileId: file.id, minutes });
+        const result = await shareFile({ fileId: file.id, minutes, isViewOnly });
         if (result.ok) setIsOpen(false);
         else setError(result.error);
       } catch {

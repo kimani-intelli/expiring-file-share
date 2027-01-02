@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { after } from "next/server";
+import { destroyEndedCopies } from "@/lib/copies";
 import { routes } from "@/lib/routes";
 import { openSharedFile } from "@/lib/shared-file";
 import { LinkGone } from "./link-gone";
@@ -14,6 +16,7 @@ export const metadata: Metadata = {
 export default async function SharedFilePage({ params }: PageProps<"/s/[token]">) {
   const { token } = await params;
   const file = await openSharedFile(token);
+  after(destroyEndedCopies);
 
   return (
     <main id="main" className="contents">
@@ -25,8 +28,9 @@ export default async function SharedFilePage({ params }: PageProps<"/s/[token]">
             sizeBytes: file.sizeBytes,
             createdAt: file.createdAt,
             expiresAt: file.expiresAt,
+            isViewOnly: file.isViewOnly,
           }}
-          downloadUrl={`${routes.shared(token)}/download`}
+          linkUrl={routes.shared(token)}
         />
       ) : (
         <LinkGone />

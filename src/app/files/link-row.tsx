@@ -54,6 +54,7 @@ export function LinkRow({
           className="mt-1.5 block min-h-6 text-[0.9375rem] font-medium tabular-nums"
         >
           {msLeft !== null && formatTimeLeft(msLeft)}
+          {link.isViewOnly && ", then it self-destructs"}
         </time>
       </div>
 
