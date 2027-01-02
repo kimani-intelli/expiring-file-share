@@ -14,6 +14,8 @@ When a visitor opens the file, the server checks the link and returns the key wi
 
 When the link expires or is turned off, the key is deleted first and the copy second. Without the key, the copy can't be read, even if someone kept it. An open page falls apart when its time runs out. It also asks the server every 10 seconds whether the link still works.
 
+The pages turn to dust over the last part of the link's time, and the dust becomes the broken link on the closing screen. It is drawn with WebGL, without a 3D library. Visitors who ask for less motion, or whose browser has no WebGL, see still pages until the link ends.
+
 Keys are destroyed when someone opens a link or a files page, when an owner turns a link off, and once a day by a scheduled job. The server never gives out a key for an ended link, even before that clean-up.
 
 ## Consequences
