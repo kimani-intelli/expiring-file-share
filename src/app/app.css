@@ -336,21 +336,83 @@
     }
   }
 
-  .field-dark {
-    min-height: 2.75rem;
-    padding: 0.4rem 0.75rem;
+  .stepper {
+    display: flex;
+    align-items: center;
+    height: 2.75rem;
     border: 1px solid #4a463e;
-    border-radius: 8px;
+    border-radius: 9px;
     background: #1f1d1a;
-    color: var(--color-ivory);
-    color-scheme: dark;
+    transition: border-color 180ms;
 
-    &[aria-invalid="true"] {
+    &[data-invalid="true"] {
       border-color: var(--color-accent);
     }
 
-    &:focus-visible {
-      outline-offset: -2px;
+    &:has(input:focus-visible) {
+      outline: 2px solid var(--color-accent);
+      outline-offset: -1px;
+    }
+
+    & input {
+      width: 3.25rem;
+      height: 100%;
+      background: none;
+      font-weight: 600;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    & button {
+      display: grid;
+      place-items: center;
+      width: 2.6rem;
+      height: 100%;
+      border-radius: 8px;
+      color: var(--color-ivory-soft);
+      transition:
+        color 180ms,
+        background-color 180ms;
+
+      &:hover:enabled {
+        background: #2f2c27;
+        color: var(--color-ivory);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: -2px;
+      }
+
+      &:disabled {
+        opacity: 0.35;
+      }
+    }
+
+    & svg {
+      width: 1rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+    }
+
+    & button:active:enabled svg {
+      scale: 0.8;
+    }
+  }
+
+  .custom-time .choices {
+    background: #2a2824;
+
+    & .choice:has(:checked) {
+      background: var(--color-ivory);
+      color: var(--color-night);
+    }
+
+    & .choice:has(:focus-visible) {
+      outline-color: var(--color-accent);
     }
   }
 
