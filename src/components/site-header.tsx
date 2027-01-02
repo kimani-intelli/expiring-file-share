@@ -3,7 +3,7 @@ import { Brand } from "./brand";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 bg-paper">
+    <header className="site-header">
       <nav aria-label="Main" className="wrap flex h-18 items-center justify-between gap-4">
         <Brand />
         <div className="flex min-h-11 items-center gap-5">

@@ -18,21 +18,21 @@ export const metadata: Metadata = {
   description: "Share a file with a link that stops working after an hour, a day or a week.",
 };
 
-export const viewport: Viewport = { themeColor: "#eae6da" };
+export const viewport: Viewport = { themeColor: "#f4f0e8" };
 
 // Clerk draws its own forms, so it needs the colors as plain values.
 const clerkAppearance = {
   variables: {
-    colorPrimary: "#1f1e1c",
-    colorPrimaryForeground: "#f8f5ec",
-    colorForeground: "#1f1e1c",
-    colorMutedForeground: "#55504a",
-    colorBackground: "#f8f5ec",
+    colorPrimary: "#1b1a17",
+    colorPrimaryForeground: "#fdfbf7",
+    colorForeground: "#1b1a17",
+    colorMutedForeground: "#5f594f",
+    colorBackground: "#fdfbf7",
     colorInput: "#ffffff",
-    colorInputForeground: "#1f1e1c",
-    colorDanger: "#98331f",
-    colorRing: "#5f7fa6",
-    borderRadius: "10px",
+    colorInputForeground: "#1b1a17",
+    colorDanger: "#a33a1d",
+    colorRing: "#a33a1d",
+    borderRadius: "8px",
     fontFamily: "var(--font-jakarta), ui-sans-serif, system-ui, sans-serif",
   },
 };

@@ -58,9 +58,9 @@ export function UploadForm() {
     >
       <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
         <div>
-          <p className="text-xl font-extrabold tracking-[-0.02em]">
+          <p className="text-lg font-semibold tracking-[-0.018em]">
             {isOver ? (
-              "Let go to add it"
+              "Drop to upload"
             ) : (
               <>
                 <span className="pointer-coarse:hidden">Drop a file here</span>
@@ -68,7 +68,7 @@ export function UploadForm() {
               </>
             )}
           </p>
-          <p id="file-help" className="mt-1">
+          <p id="file-help" className="tray-help mt-0.5 text-ink-soft">
             Documents, images, text, CSV or ZIP, up to 50 MB.
           </p>
         </div>
@@ -90,7 +90,7 @@ export function UploadForm() {
 
       {isUploading && (
         <div className="fade-in mt-6">
-          <div className="flex justify-between gap-4 font-semibold">
+          <div className="flex justify-between gap-4 font-medium">
             <span className="truncate">{status.name}</span>
             <span className="tabular-nums">{Math.round(status.progress * 100)}%</span>
           </div>
@@ -101,11 +101,11 @@ export function UploadForm() {
           />
         </div>
       )}
-      <p role="status" className="font-semibold not-empty:mt-5">
+      <p role="status" className="font-medium not-empty:mt-4">
         {status.state === "done" && status.message}
       </p>
       {status.state === "error" && (
-        <p role="alert" className="mt-5 font-bold">
+        <p role="alert" className="mt-4 font-semibold text-rust">
           {status.message}
         </p>
       )}

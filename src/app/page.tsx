@@ -1,25 +1,28 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { PlusIcon } from "@/components/icons";
 import { Demo } from "@/components/landing/demo";
-import { HeroTicket } from "@/components/landing/hero-ticket";
-import { Lifetimes } from "@/components/landing/lifetimes";
-import { Steps } from "@/components/landing/steps";
-import { TicketBack } from "@/components/landing/ticket-back";
+import { Story } from "@/components/landing/story";
 import { SiteFooter } from "@/components/site-footer";
 import { routes } from "@/lib/routes";
 
+const DETAILS = [
+  ["One link, one file", "A link never shows anything else you’ve uploaded."],
+  ["Private by default", "Only you can see a file until you make a link for it."],
+  ["No account for them", "The other person opens the link and downloads. That’s all."],
+  ["Checked every time", "The server checks the link on every visit, and again on download."],
+  ["50 MB a file", "You get 500 MB in total. Delete a file to get its space back."],
+  ["Everyday file types", "PDF, Word, Excel, PowerPoint, images, text, CSV and ZIP."],
+];
+
 const QUESTIONS = [
-  {
-    question: "Does the other person need an account?",
-    answer: "No. They open the link, see the file name and size, and download it.",
-  },
   {
     question: "Can I stop a link before its time is up?",
     answer:
       "Yes. Press Turn off next to the link. It stops working straight away, and your other links carry on.",
   },
   {
-    question: "What if they’ve already downloaded it?",
+    question: "What if they’ve already downloaded the file?",
     answer:
       "They keep their copy. An expired link stops new downloads, but it can’t take back a file someone already has.",
   },
@@ -34,86 +37,69 @@ export default function Home() {
   return (
     <>
       <main id="main">
-        <section className="hero">
-          <div className="wrap">
-            <h1 className="hero-title">
-              <strong>Share a file.</strong> The link takes itself down after an hour, a day or a
-              week.
-            </h1>
-            <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
-              <Link href={routes.signUp} className="btn btn-ink">
-                Share a file
-              </Link>
-              <a href="#try-it" className="text-link">
-                Try an example
-              </a>
-            </div>
-          </div>
-          <HeroTicket />
-        </section>
-
-        <section
-          id="try-it"
-          aria-labelledby="try-it-title"
-          className="torn band bg-slate text-sheet [--band:var(--color-slate)]"
-        >
-          <div className="wrap">
-            <h2 id="try-it-title" className="title">
-              Wind the clock forward.
-            </h2>
-            <p className="mt-4 mb-12 max-w-[46ch] text-lg text-paper">
-              Choose how long the link lasts, then move the time and watch what happens to it.
-            </p>
-            <Demo />
-          </div>
-        </section>
-
-        <section
-          aria-labelledby="steps-title"
-          className="torn band bg-paper [--band:var(--color-paper)]"
-        >
-          <div className="wrap">
-            <h2 id="steps-title" className="title max-w-[16ch]">
-              From your laptop to their phone.
-            </h2>
-            <Steps />
-          </div>
-        </section>
-
-        <section
-          aria-labelledby="lifetimes-title"
-          className="torn band bg-sky [--band:var(--color-sky)]"
-        >
-          <div className="wrap">
-            <h2 id="lifetimes-title" className="title">
-              How long do they need?
-            </h2>
-            <Lifetimes />
-          </div>
-        </section>
-
-        <section
-          aria-labelledby="rules-title"
-          className="torn band bg-paper [--band:var(--color-paper)]"
-        >
-          <div className="wrap grid items-center gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-            <div>
-              <h2 id="rules-title" className="title">
-                It’s all on the back of the ticket.
-              </h2>
-              <p className="mt-5 max-w-[38ch] text-lg text-ink-soft">
-                What a link can do, what it can’t, and how much room you get.
+        <Story>
+          <div className="story-open">
+            <div className="wrap">
+              <h1 className="display">
+                <Rise>Share a file.</Rise>
+                <Rise>The link takes</Rise>
+                <Rise>itself down.</Rise>
+              </h1>
+              <p className="story-lede rise-late">
+                Send a private file with a link that expires after an hour, a day or a week.
               </p>
+              <div className="rise-late mt-9 flex flex-wrap items-center gap-x-7 gap-y-3">
+                <Link href={routes.signUp} className="btn btn-ivory">
+                  Share a file
+                </Link>
+                <a href="#try-it" className="text-link">
+                  See how it works
+                </a>
+              </div>
             </div>
-            <TicketBack />
           </div>
+          <Chapter title="Every link is a long random address.">
+            It can’t be guessed, and it opens one file. Nothing else you’ve uploaded is behind it.
+          </Chapter>
+          <Chapter title="You decide how long it lasts.">
+            An hour, 24 hours or 7 days. The countdown starts when you make the link, and you can
+            turn it off sooner.
+          </Chapter>
+          <Chapter title="Then there’s nothing to find.">
+            Anyone who opens it later gets a short message, and no details about the file. You
+            still have your copy.
+          </Chapter>
+        </Story>
+
+        <section id="try-it" aria-labelledby="try-it-title" className="wrap section">
+          <h2 id="try-it-title" className="title">
+            Try it yourself
+          </h2>
+          <Demo />
         </section>
 
-        <section aria-labelledby="questions-title" className="wrap pb-28 sm:pb-36">
-          <h2 id="questions-title" className="title">
-            Good to know
+        <section aria-labelledby="details-title" className="wrap section pt-0">
+          <h2 id="details-title" className="title max-w-[18ch]">
+            Small on purpose. Careful with your files.
           </h2>
-          <div className="mt-8 border-b-2 border-ink">
+          <dl className="details">
+            {DETAILS.map(([term, detail]) => (
+              <div key={term}>
+                <dt className="text-lg font-semibold tracking-[-0.015em]">{term}</dt>
+                <dd className="mt-1.5 max-w-[36ch] text-ink-soft">{detail}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section
+          aria-labelledby="questions-title"
+          className="wrap section grid gap-x-16 gap-y-8 pt-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]"
+        >
+          <h2 id="questions-title" className="title">
+            Questions
+          </h2>
+          <div className="border-b border-line">
             {QUESTIONS.map(({ question, answer }) => (
               <details key={question} className="question" name="questions">
                 <summary>
@@ -126,21 +112,12 @@ export default function Home() {
           </div>
         </section>
 
-        <section
-          aria-labelledby="start-title"
-          className="torn band bg-ink text-sheet [--band:var(--color-ink)]"
-        >
-          <div className="wrap flex flex-wrap items-end justify-between gap-x-12 gap-y-8">
-            <div>
-              <h2 id="start-title" className="title">
-                Got a file to send?
-              </h2>
-              <p className="mt-4 max-w-[40ch] text-lg text-paper-deep">
-                Sign up with your email, Google or Apple. Then add a file and make your first
-                link.
-              </p>
-            </div>
-            <Link href={routes.signUp} className="btn btn-amber">
+        <section aria-labelledby="start-title" className="on-dark bg-night text-ivory">
+          <div className="wrap flex flex-wrap items-end justify-between gap-x-12 gap-y-9 py-24 sm:py-32">
+            <h2 id="start-title" className="display max-w-[12ch]">
+              Send your first file.
+            </h2>
+            <Link href={routes.signUp} className="btn btn-ivory">
               Create an account
             </Link>
           </div>
@@ -148,5 +125,27 @@ export default function Home() {
       </main>
       <SiteFooter />
     </>
+  );
+}
+
+/** One line of the headline, lifted into place from behind an edge. */
+function Rise({ children }: { children: ReactNode }) {
+  return (
+    <span className="rise">
+      <span>{children} </span>
+    </span>
+  );
+}
+
+function Chapter({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="story-chapter">
+      <div className="story-words">
+        <div className="wrap">
+          <h2 className="title">{title}</h2>
+          <p className="story-lede">{children}</p>
+        </div>
+      </div>
+    </div>
   );
 }

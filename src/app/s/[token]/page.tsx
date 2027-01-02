@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { routes } from "@/lib/routes";
 import { openSharedFile } from "@/lib/shared-file";
 import { LinkGone } from "./link-gone";
-import { SharedTicket } from "./shared-ticket";
+import { SharedCard } from "./shared-card";
 
 export const metadata: Metadata = {
   title: "Shared file | Expiring File Share",
@@ -16,9 +16,9 @@ export default async function SharedFilePage({ params }: PageProps<"/s/[token]">
   const file = await openSharedFile(token);
 
   return (
-    <main id="main" className="wrap shared">
+    <main id="main" className="contents">
       {file ? (
-        <SharedTicket
+        <SharedCard
           // Only what the visitor may see. The storage path stays on the server.
           file={{
             name: file.name,

@@ -23,7 +23,7 @@ export default async function FilesPage() {
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <h1 className="title">My files</h1>
         <div className="w-full sm:w-64">
-          <p id="storage" className="font-semibold tabular-nums">
+          <p id="storage" className="text-ink-soft tabular-nums">
             {formatBytes(storageUsed)} of {formatBytes(MAX_USER_BYTES)} used
           </p>
           <meter

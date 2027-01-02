@@ -4,7 +4,7 @@ export default function SharedFileLoading() {
       <p role="status" className="sr-only">
         Checking this link
       </p>
-      <div aria-hidden="true" className="waiting mx-auto h-72 w-full max-w-[44rem]" />
+      <div aria-hidden="true" className="waiting mx-auto h-88 w-full max-w-[36rem]" />
     </main>
   );
 }

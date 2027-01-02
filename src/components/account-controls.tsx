@@ -12,15 +12,15 @@ export function AccountControls() {
   return (
     <>
       <Show when="signed-out">
-        <Link href={routes.signIn} className="text-link no-underline hover:underline">
+        <Link href={routes.signIn} className="nav-link">
           Sign in
         </Link>
-        <Link href={routes.signUp} className="btn btn-ink btn-small">
+        <Link href={routes.signUp} className="btn btn-header btn-small">
           Sign up
         </Link>
       </Show>
       <Show when="signed-in">
-        <Link href={routes.files} className="text-link no-underline hover:underline">
+        <Link href={routes.files} className="nav-link">
           My files
         </Link>
         <UserButton />

@@ -5,7 +5,7 @@ import { LifetimeChoice } from "@/components/lifetime-choice";
 import type { ShareLink } from "@/lib/links";
 import type { LinkLifetime } from "@/lib/share-links";
 import { shareFile } from "./actions";
-import { LinkTicket } from "./link-ticket";
+import { LinkRow } from "./link-row";
 
 export function SharePanel({
   fileId,
@@ -38,9 +38,9 @@ export function SharePanel({
   return (
     <section aria-label={`Share ${fileName}`} className="file-row-share mt-5">
       {links.length > 0 && (
-        <ul aria-label="Links that work now" className="mb-4 space-y-4">
+        <ul aria-label="Links that work now" className="mb-2 border-b border-line">
           {links.map((link) => (
-            <LinkTicket key={link.id} link={link} fileName={fileName} />
+            <LinkRow key={link.id} link={link} fileName={fileName} />
           ))}
         </ul>
       )}
@@ -50,7 +50,7 @@ export function SharePanel({
         aria-expanded={isOpen}
         aria-controls={panelId}
         onClick={() => setIsOpen(!isOpen)}
-        className={links.length > 0 ? "text-link" : "btn btn-ink btn-small"}
+        className={links.length > 0 ? "text-link" : "btn btn-line btn-small"}
       >
         {links.length > 0 ? "Make another link" : "Share"}
       </button>

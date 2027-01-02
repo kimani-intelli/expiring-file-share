@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import type { LinkLifetime } from "@/lib/share-links";
-import { TICKETS } from "@/lib/ticket";
+import { LIFETIMES } from "@/lib/time-left";
 
 export function LifetimeChoice({
   legend,
@@ -18,16 +18,16 @@ export function LifetimeChoice({
     <fieldset className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <legend className="float-left font-bold">{legend}</legend>
       <div className="choices">
-        {TICKETS.map((ticket) => (
-          <label key={ticket.value} className="choice">
+        {LIFETIMES.map((lifetime) => (
+          <label key={lifetime.value} className="choice">
             <input
               type="radio"
               name={name}
-              value={ticket.value}
-              checked={value === ticket.value}
-              onChange={() => onChange(ticket.value)}
+              value={lifetime.value}
+              checked={value === lifetime.value}
+              onChange={() => onChange(lifetime.value)}
             />
-            {ticket.label}
+            {lifetime.label}
           </label>
         ))}
       </div>

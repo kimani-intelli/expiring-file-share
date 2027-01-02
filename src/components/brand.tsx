@@ -1,30 +1,18 @@
 import Link from "next/link";
 import { routes } from "@/lib/routes";
 
-/** A ticket with its last stub coming loose. */
-export function BrandMark() {
-  return (
-    <svg viewBox="0 0 40 32" width="40" height="32" aria-hidden="true">
-      <path
-        d="M4 5h16.5a4 4 0 0 0 4 4v14a4 4 0 0 0-4 4H4a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z"
-        fill="currentColor"
-      />
-      <path
-        className="brand-stub"
-        d="M26.5 9a4 4 0 0 0 4-4H35a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3h-4.5a4 4 0 0 0-4-4z"
-        fill="var(--color-clay)"
-      />
-    </svg>
-  );
-}
-
+/** A page whose right edge is breaking up. */
 export function Brand() {
   return (
     <Link
       href={routes.home}
-      className="brand flex min-h-11 items-center gap-2.5 font-extrabold tracking-[-0.02em]"
+      className="brand flex min-h-11 items-center gap-2.5 font-semibold tracking-[-0.02em]"
     >
-      <BrandMark />
+      <svg viewBox="0 0 26 24" width="26" height="24" fill="currentColor" aria-hidden="true">
+        <path d="M1 1h11v22H1z" />
+        <path d="M13.5 1h4v4h-4zM13.5 6.5h4v4h-4zM13.5 12h4v4h-4zM13.5 19h4v4h-4zM19 6.5h3v3h-3zM19 13h3v3h-3z" />
+        <path d="M23.5 11h2v2h-2zM19.5 19.5h2v2h-2z" fill="var(--color-accent)" />
+      </svg>
       <span className="max-sm:sr-only">Expiring File Share</span>
     </Link>
   );

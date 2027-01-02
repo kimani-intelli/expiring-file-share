@@ -1,21 +1,15 @@
-import { getFall } from "@/components/ticket";
+import { FileField } from "@/components/field/file-field";
 
 export function LinkGone() {
   return (
-    <div className="mx-auto max-w-xl text-center">
-      <div aria-hidden="true" className="flex justify-center gap-2">
-        {[-14, 5, 22].map((turn, index) => (
-          <span
-            key={turn}
-            className="stub loose-stub !flex-none"
-            style={{ ...getFall(index), rotate: `${turn}deg`, animationDelay: `${index * 110}ms` }}
-          />
-        ))}
+    <div className="gone">
+      <FileField shows="dust" />
+      <div className="wrap relative text-center">
+        <h1 className="title">This link isn’t available.</h1>
+        <p className="mx-auto mt-4 max-w-[40ch] text-lg text-ivory-soft">
+          It may have expired or been turned off. Ask the person who sent it for a new one.
+        </p>
       </div>
-      <h1 className="title mt-12">This link isn’t available.</h1>
-      <p className="mx-auto mt-4 max-w-[40ch] text-lg">
-        It may have expired or been turned off. Ask the person who sent it for a new one.
-      </p>
     </div>
   );
 }
