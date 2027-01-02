@@ -71,7 +71,7 @@ export function DeleteButton({ fileId, fileName }: { fileId: string; fileName: s
         Keep it
       </button>
       {error && (
-        <p role="alert" className="w-full font-semibold text-rust">
+        <p role="alert" className="w-full font-semibold text-accent">
           {error}
         </p>
       )}

@@ -50,7 +50,7 @@ Next.js, TypeScript, Tailwind CSS, Clerk, Railway Postgres, a Railway storage bu
 The landing page draws a file as about 33,000 points, or half that on a phone. As you scroll, the same points become the link's address, then a clock that runs down, then a chain link that snaps.
 
 - [src/components/field](src/components/field) draws the points with WebGL and no 3D library. The positions are worked out once, and the graphics card moves them.
-- The same points show real state in the app. The page comes together as a file uploads, and wears away as a link runs out of time.
+- The same points show real state in the app. On the files page they gather as a file uploads, count down to the next link to expire, and snap when a link is turned off. On a shared link they wear away as time runs out.
 - [src/components/landing/story.tsx](src/components/landing/story.tsx) ties the shapes to the scroll position.
 - [src/components/time-scale.tsx](src/components/time-scale.tsx) is the ruler that shows how much time a link has left. The time is always written next to it.
 

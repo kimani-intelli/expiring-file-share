@@ -5,18 +5,26 @@ import type { LinkLifetime } from "@/lib/share-links";
 import { LIFETIMES } from "@/lib/time-left";
 
 export function LifetimeChoice({
-  legend,
+  label,
   value,
   onChange,
 }: {
-  legend: string;
+  label: string;
   value: LinkLifetime;
   onChange: (value: LinkLifetime) => void;
 }) {
   const name = useId();
+  const labelId = useId();
   return (
-    <fieldset className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <legend className="float-left font-bold">{legend}</legend>
+    // Not a fieldset: Safari always puts a legend on a line of its own.
+    <div
+      role="radiogroup"
+      aria-labelledby={labelId}
+      className="flex flex-wrap items-center gap-x-4 gap-y-2"
+    >
+      <span id={labelId} className="font-semibold">
+        {label}
+      </span>
       <div className="choices">
         {LIFETIMES.map((lifetime) => (
           <label key={lifetime.value} className="choice">
@@ -31,6 +39,6 @@ export function LifetimeChoice({
           </label>
         ))}
       </div>
-    </fieldset>
+    </div>
   );
 }

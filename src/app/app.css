@@ -5,66 +5,137 @@
     width: 2.75rem;
     height: 2.75rem;
     border-radius: 8px;
-    color: var(--color-ink-soft);
+    color: var(--color-ivory-soft);
     transition:
       background-color 180ms,
       color 180ms;
 
     &:hover {
-      background: #ece7dc;
-      color: var(--color-ink);
+      background: #2a2824;
+      color: var(--color-ivory);
     }
   }
 
-  /* Where files are dropped. */
-  .tray {
-    display: grid;
+  /* My files. The whole page takes a dropped file. */
+  .files-page {
+    min-height: 100svh;
+    margin-top: -4.5rem;
+    padding-block: 4.5rem 4rem;
+    background: var(--color-night);
+    color: var(--color-ivory);
     overflow: clip;
-    box-shadow: inset 0 0 0 0 var(--color-accent);
-    transition: box-shadow 320ms var(--ease-out-strong);
 
-    @media (width >= 48rem) {
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-      align-items: center;
+    &::after {
+      content: "";
+      position: fixed;
+      inset: 0.75rem;
+      z-index: 50;
+      border: 2px solid var(--color-accent);
+      border-radius: 18px;
+      opacity: 0;
+      scale: 1.03;
+      pointer-events: none;
+      transition:
+        opacity 200ms,
+        scale 420ms var(--ease-out-strong);
     }
 
-    &[data-over="true"] {
-      box-shadow: inset 0 0 0 3px var(--color-accent);
-    }
-
-    & label {
-      cursor: pointer;
-    }
-
-    & label[data-busy="true"] {
-      cursor: default;
+    &[data-over="true"]::after {
+      opacity: 1;
+      scale: 1;
     }
 
     & label:has(:focus-visible) {
       outline: 2px solid var(--color-accent);
       outline-offset: 3px;
     }
-  }
 
-  .tray-words {
-    min-width: 0;
-
-    @media (width < 48rem) {
-      order: 1;
+    & label {
+      cursor: pointer;
     }
   }
 
-  .tray-percent {
-    display: flex;
-    align-items: flex-end;
-    font-size: clamp(3.5rem, 2rem + 5vw, 6rem);
-    line-height: 1;
-    font-weight: 460;
-    letter-spacing: -0.02em;
+  .files-top {
+    display: grid;
+    align-items: center;
+    gap: 1rem clamp(2rem, 6vw, 6rem);
+    min-height: min(33rem, 66svh);
+    padding-block: clamp(1rem, 4svh, 2.5rem);
+
+    @media (width >= 56rem) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
   }
 
-  .tray-field {
-    height: clamp(11rem, 24vw, 17rem);
+  .files-words {
+    min-width: 0;
+    animation: card-in 900ms var(--ease-out-strong) backwards;
+  }
+
+  .files-status {
+    min-height: 9.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .files-percent {
+    display: flex;
+    align-items: flex-end;
+    font-size: clamp(4rem, 2rem + 5vw, 6.5rem);
+    line-height: 1;
+    font-weight: 460;
+  }
+
+  .files-field {
+    position: relative;
+    height: clamp(15rem, 44svh, 25rem);
+  }
+
+  .files-clock {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    font-weight: 560;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .files-next {
+    min-height: 1.5rem;
+    margin-top: 0.75rem;
+    overflow: hidden;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-ivory-soft);
+    opacity: 0;
+    transition: opacity 500ms 300ms;
+
+    &[data-shown="true"] {
+      opacity: 1;
+    }
+  }
+
+  .files-empty {
+    padding-block: 2.5rem;
+    border-top: 1px solid #34312b;
+    font-size: 1.125rem;
+    color: var(--color-ivory-soft);
+  }
+
+  .files-storage {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    color: var(--color-ivory-soft);
+
+    & .bar {
+      width: 9rem;
+    }
   }
 
   .bar {
@@ -74,10 +145,9 @@
     height: 4px;
     border: 0;
     border-radius: 2px;
-    background: #ddd6c9;
+    background: #34312b;
     overflow: hidden;
 
-    &::-webkit-progress-bar,
     &::-webkit-meter-bar {
       height: 4px;
       border: 0;
@@ -89,64 +159,102 @@
       display: block;
     }
 
-    &::-webkit-progress-value {
-      background: var(--color-rust);
-      transition: width 200ms linear;
-    }
-
-    &::-moz-progress-bar {
-      background: var(--color-rust);
-    }
-
     &::-webkit-meter-optimum-value {
-      background: var(--color-ink);
+      background: var(--color-ivory);
     }
 
     &::-webkit-meter-suboptimum-value {
-      background: var(--color-rust);
+      background: var(--color-accent);
     }
 
     &::-moz-meter-bar {
-      background: var(--color-ink);
+      background: var(--color-ivory);
     }
   }
 
   .files {
-    border: 1px solid var(--color-line);
-    border-radius: 12px;
-    background: var(--color-sheet);
-    overflow: clip;
+    position: relative;
+    border-bottom: 1px solid #34312b;
+
+    /* A soft light that follows the pointer. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -8rem -12rem;
+      background: radial-gradient(
+        22rem 11rem at calc(var(--x, 50%) + 12rem) calc(var(--y, 50%) + 8rem),
+        rgb(244 236 221 / 0.075),
+        transparent
+      );
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 400ms;
+    }
+
+    @media (hover: hover) {
+      &:hover::before {
+        opacity: 1;
+      }
+    }
   }
 
   .file-row {
+    position: relative;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    column-gap: clamp(0.9rem, 2.5vw, 1.4rem);
-    padding: clamp(1.1rem, 2.6vw, 1.6rem);
-    border-top: 1px solid var(--color-line);
+    column-gap: clamp(0.9rem, 2.5vw, 1.6rem);
+    padding-block: clamp(1.1rem, 2.2vw, 1.5rem);
+    border-top: 1px solid #34312b;
     overflow: clip;
     interpolate-size: allow-keywords;
+    animation: row-in 800ms var(--ease-out-strong) backwards;
+    animation-delay: calc(min(var(--order), 8) * 70ms + 200ms);
     transition:
       height 480ms var(--ease-out-strong),
       padding 480ms var(--ease-out-strong),
       opacity 320ms;
 
-    &:first-child {
-      border-top-color: transparent;
-    }
-
-    /* Rows open when they are added and close when they are deleted. */
-    @starting-style {
-      height: 0;
-      padding-block: 0;
-      opacity: 0;
-    }
-
+    /* Rows close when they are deleted. */
     &:has([role="group"][data-ending="true"]) {
       height: 0;
       padding-block: 0;
       opacity: 0;
     }
+  }
+
+  @keyframes row-in {
+    from {
+      opacity: 0;
+      transform: translateY(26px);
+    }
+  }
+
+  .file-row-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    min-width: 0;
+
+    /* Without a Share button, the icons fit beside the name on any screen. */
+    &[data-shared="true"]:not(:has([role="group"])) {
+      flex-wrap: nowrap;
+    }
+  }
+
+  .make-link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    padding-top: 1.1rem;
+  }
+
+  .make-link-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
 
   /* While a row asks about deleting, its other buttons step aside. */
@@ -169,9 +277,9 @@
     height: 3.35rem;
     padding: 0.3rem;
     border-radius: 4px;
-    background: var(--color-night);
+    background: var(--color-ivory);
     clip-path: polygon(0 0, 68% 0, 100% 26%, 100% 100%, 0 100%);
-    color: var(--color-ivory);
+    color: var(--color-night);
     font-size: 0.6875rem;
     line-height: 1;
     font-weight: 650;
@@ -182,8 +290,7 @@
     display: grid;
     gap: 0.5rem 1.75rem;
     align-items: center;
-    padding-block: 0.9rem;
-    border-top: 1px solid var(--color-line);
+    padding-top: 1.1rem;
     overflow: clip;
     interpolate-size: allow-keywords;
     transition:
@@ -210,7 +317,7 @@
     }
 
     & .scale {
-      --tall: 1.35rem;
+      --tall: 1.75rem;
     }
 
     & .scale span {
@@ -241,9 +348,7 @@
   }
 
   .copy[data-copied="true"] {
-    border-color: var(--color-ink);
-    background: var(--color-ink);
-    color: var(--color-sheet);
+    background: var(--color-accent);
   }
 
   .unfold {
@@ -263,18 +368,6 @@
     &[data-open="true"] {
       grid-template-rows: 1fr;
       opacity: 1;
-    }
-  }
-
-  .waiting {
-    border-radius: 12px;
-    background: #ebe5da;
-    animation: waiting 1.1s ease-in-out infinite alternate;
-  }
-
-  @keyframes waiting {
-    to {
-      opacity: 0.45;
     }
   }
 
@@ -367,31 +460,33 @@
     height: min(46svh, 26rem);
   }
 
-  /* Sign in and sign up. */
+  /* Sign in and sign up. The points change shape behind the form. */
   .entry {
+    position: relative;
     display: grid;
-    min-height: calc(100svh - 4.5rem);
-
-    @media (width >= 64rem) {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
+    align-items: center;
+    min-height: 100svh;
+    margin-top: -4.5rem;
+    padding-block: 6rem 3rem;
+    background: var(--color-night);
+    color: var(--color-ivory);
+    overflow: clip;
   }
 
-  .entry-art {
-    display: none;
+  .entry-field {
+    position: absolute;
+    inset: 0;
+  }
+
+  .entry-form {
     position: relative;
-    margin: 0 1.25rem 1.25rem 0;
-    border-radius: 14px;
-    background: var(--color-night);
-    overflow: clip;
+    width: fit-content;
+    min-height: 30rem;
+    animation: card-in 1000ms var(--ease-out-strong) 250ms backwards;
 
-    @media (width >= 64rem) {
-      display: block;
-    }
-
-    & .field {
-      position: absolute;
-      inset: 0;
+    @media (width < 60rem) {
+      margin-inline: auto;
+      padding-top: 31svh;
     }
   }
 }
@@ -404,11 +499,10 @@
     transition-property: opacity, background-color;
   }
 
-  .shared-words {
+  .shared-words,
+  .files-words,
+  .file-row,
+  .entry-form {
     animation: fade-in 260ms ease-out;
-  }
-
-  .waiting {
-    animation: none;
   }
 }
