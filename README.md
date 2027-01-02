@@ -2,6 +2,8 @@
 
 Upload a private file and share it with a link that expires after 1 hour, 24 hours or 7 days. Whoever has the link can download the file without an account until then.
 
+![The landing page: a paper ticket with one stub for each hour the link has left](docs/images/landing.png)
+
 ## Status
 
 | Area | Status |
@@ -42,6 +44,14 @@ The reasons behind the main choices are in [docs/decisions](docs/decisions).
 ## Stack
 
 Next.js, TypeScript, Tailwind CSS, Clerk, Railway Postgres, a Railway storage bucket and Vercel.
+
+## Design
+
+A link is drawn as a paper ticket with one stub for each slice of its time: 12 for an hour, 24 for a day and 7 for a week. Stubs tear off as time runs out, on the landing page, in the file list and on the page a visitor sees. The time left is always written out too, because the stubs are hidden from screen readers.
+
+The rules are in [src/lib/ticket.ts](src/lib/ticket.ts) and the drawing is in [src/components/ticket.tsx](src/components/ticket.tsx). Animations use plain CSS, so there is no animation library. People who ask their device for less motion get fades instead.
+
+The typeface is [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans), under the [SIL Open Font License](src/app/fonts/OFL.txt).
 
 ## Run it locally
 
