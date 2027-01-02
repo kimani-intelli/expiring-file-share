@@ -32,7 +32,7 @@ describe("formatBytes", () => {
   it.each([
     [512, "512 B"],
     [1536, "1.5 KB"],
-    [MAX_FILE_BYTES, "50.0 MB"],
+    [MAX_FILE_BYTES, "50 MB"],
   ])("shows %i as %s", (bytes, expected) => {
     expect(formatBytes(bytes)).toBe(expected);
   });

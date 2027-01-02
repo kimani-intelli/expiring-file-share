@@ -19,14 +19,25 @@ export default async function FilesPage() {
   ]);
 
   return (
-    <main className="mx-auto max-w-4xl space-y-8 px-6 py-12">
-      <div>
-        <h1 className="text-2xl font-semibold">My files</h1>
-        <p className="mt-1 text-sm text-neutral-600">
-          {formatBytes(storageUsed)} of {formatBytes(MAX_USER_BYTES)} used
-        </p>
+    <main id="main" className="wrap max-w-5xl pt-8 pb-24 sm:pt-12">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <h1 className="title">My files</h1>
+        <div className="w-full sm:w-64">
+          <p id="storage" className="font-semibold tabular-nums">
+            {formatBytes(storageUsed)} of {formatBytes(MAX_USER_BYTES)} used
+          </p>
+          <meter
+            aria-labelledby="storage"
+            max={MAX_USER_BYTES}
+            high={MAX_USER_BYTES * 0.9}
+            value={storageUsed}
+            className="bar mt-2"
+          />
+        </div>
       </div>
-      <UploadForm />
+      <div className="mt-8 mb-10">
+        <UploadForm />
+      </div>
       <FileList files={files} links={links} />
     </main>
   );

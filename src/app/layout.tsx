@@ -4,6 +4,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { SiteHeader } from "@/components/site-header";
 import { routes } from "@/lib/routes";
 import "./globals.css";
+import "./app.css";
 
 const jakarta = localFont({
   src: "./fonts/plus-jakarta-sans.woff2",
