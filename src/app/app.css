@@ -173,29 +173,7 @@
   }
 
   .files {
-    position: relative;
     border-bottom: 1px solid #34312b;
-
-    /* A soft light that follows the pointer. */
-    &::before {
-      content: "";
-      position: absolute;
-      inset: -8rem -12rem;
-      background: radial-gradient(
-        22rem 11rem at calc(var(--x, 50%) + 12rem) calc(var(--y, 50%) + 8rem),
-        rgb(244 236 221 / 0.075),
-        transparent
-      );
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 400ms;
-    }
-
-    @media (hover: hover) {
-      &:hover::before {
-        opacity: 1;
-      }
-    }
   }
 
   .file-row {
