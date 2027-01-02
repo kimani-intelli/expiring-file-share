@@ -1,6 +1,6 @@
 # Expiring File Share
 
-Upload a private file and share it with a link that expires after 1 hour, 24 hours or 7 days. Whoever has the link can download the file without an account until then.
+Upload a private file and share it with a link that expires when you choose, from 1 minute to 7 days. Whoever has the link can download the file without an account until then.
 
 ![The landing page: a page made of thousands of points, next to the words Share a file. The link takes itself down.](docs/images/landing.png)
 

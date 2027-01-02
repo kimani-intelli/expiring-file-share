@@ -6,9 +6,10 @@ import { revalidatePath } from "next/cache";
 import { db, withTransaction } from "@/lib/db";
 import { checkFile } from "@/lib/file-rules";
 import { deleteFile, getFile, isUuid, saveFile } from "@/lib/files";
+import { getExpiry, isLifetime } from "@/lib/lifetimes";
 import { createLink, revokeLink } from "@/lib/links";
 import { routes } from "@/lib/routes";
-import { createLinkToken, getExpiry, isLinkLifetime } from "@/lib/share-links";
+import { createLinkToken } from "@/lib/share-links";
 import {
   createUploadTarget,
   getStoragePath,
@@ -116,18 +117,18 @@ export async function removeFile(fileId: string): Promise<Result> {
 
 export async function shareFile(input: {
   fileId: string;
-  lifetime: string;
+  minutes: number;
 }): Promise<Result<{ token: string }>> {
   const { userId } = await auth.protect();
-  if (!isLinkLifetime(input?.lifetime)) {
-    return { ok: false, error: "Choose how long the link should last." };
+  if (!isLifetime(input?.minutes)) {
+    return { ok: false, error: "Pick a time from 1 minute to 7 days." };
   }
 
   const token = createLinkToken();
   const created = await createLink(db, userId, {
     fileId: input.fileId,
     token,
-    expiresAt: getExpiry(input.lifetime, new Date()),
+    expiresAt: getExpiry(input.minutes, new Date()),
   });
   if (!created) return { ok: false, error: "File not found." };
 

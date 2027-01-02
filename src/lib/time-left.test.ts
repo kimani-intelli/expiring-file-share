@@ -1,17 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { LINK_LIFETIMES } from "./share-links";
-import { formatTimeLeft, getShareLeft, LIFETIMES } from "./time-left";
+import { formatTimeLeft, getShareLeft } from "./time-left";
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const start = new Date("2027-01-02T12:00:00Z");
 const after = (ms: number) => new Date(start.getTime() + ms);
-
-it("offers every lifetime the server accepts, at the same length", () => {
-  const offered = Object.fromEntries(LIFETIMES.map(({ value, ms }) => [value, ms]));
-  expect(offered).toEqual(LINK_LIFETIMES);
-});
 
 describe("getShareLeft", () => {
   it.each([

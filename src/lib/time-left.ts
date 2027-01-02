@@ -1,15 +1,6 @@
-import { type LinkLifetime } from "./share-links";
-
 const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
-
-/** The lifetimes an owner can pick, in the order they are shown. */
-export const LIFETIMES: readonly { value: LinkLifetime; label: string; ms: number }[] = [
-  { value: "1h", label: "1 hour", ms: HOUR_MS },
-  { value: "24h", label: "24 hours", ms: DAY_MS },
-  { value: "7d", label: "7 days", ms: 7 * DAY_MS },
-];
 
 /** How much of a link's life is left, from 1 when it is new to 0 when it expires. */
 export function getShareLeft(createdAt: Date, expiresAt: Date, now: Date): number {

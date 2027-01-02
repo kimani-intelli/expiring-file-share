@@ -1,16 +1,15 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useTransition, type CSSProperties } from "react";
+import { useId, useState, useTransition, type CSSProperties } from "react";
 import { FileType } from "@/components/file-type";
 import { DownloadIcon } from "@/components/icons";
 import { formatBytes } from "@/lib/file-rules";
 import type { StoredFile } from "@/lib/files";
 import type { ShareLink } from "@/lib/links";
-import type { LinkLifetime } from "@/lib/share-links";
-import { LIFETIMES } from "@/lib/time-left";
 import { shareFile } from "./actions";
 import { DeleteButton } from "./delete-button";
 import { LinkRow } from "./link-row";
+import { MakeLink } from "./make-link";
 
 const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
 
@@ -30,24 +29,19 @@ export function FileRow({
   onTurnOff: () => void;
 }) {
   const panelId = useId();
-  const firstChoiceRef = useRef<HTMLButtonElement>(null);
   const [isOpen, setIsOpen] = useState(false);
-  const [making, setMaking] = useState<LinkLifetime | null>(null);
+  const [making, setMaking] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const isShared = links.length > 0;
   const isChoosing = isOpen && !isShared;
 
-  useEffect(() => {
-    if (isChoosing) firstChoiceRef.current?.focus({ preventScroll: true });
-  }, [isChoosing]);
-
-  function create(lifetime: LinkLifetime) {
+  function create(minutes: number) {
     setError(null);
-    setMaking(lifetime);
+    setMaking(minutes);
     startTransition(async () => {
       try {
-        const result = await shareFile({ fileId: file.id, lifetime });
+        const result = await shareFile({ fileId: file.id, minutes });
         if (result.ok) setIsOpen(false);
         else setError(result.error);
       } catch {
@@ -95,23 +89,12 @@ export function FileRow({
       <div className="file-row-share">
         <div id={panelId} className="unfold" data-open={isChoosing} inert={!isChoosing}>
           <div>
-            <div role="group" aria-label={`Make a link to ${file.name}`} className="make-link">
-              <p>Make a link that lasts</p>
-              <div className="make-link-choices">
-                {LIFETIMES.map(({ value, label }, index) => (
-                  <button
-                    key={value}
-                    ref={index === 0 ? firstChoiceRef : undefined}
-                    type="button"
-                    disabled={isPending}
-                    onClick={() => create(value)}
-                    className="btn btn-night btn-small"
-                  >
-                    {isPending && making === value ? "Making it..." : label}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <MakeLink
+              fileName={file.name}
+              isOpen={isChoosing}
+              making={isPending ? making : null}
+              onMake={create}
+            />
             {error && (
               <p role="alert" className="pt-2 font-semibold text-accent">
                 {error}

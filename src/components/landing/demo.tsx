@@ -6,8 +6,8 @@ import { DownloadIcon } from "@/components/icons";
 import { LifetimeChoice } from "@/components/lifetime-choice";
 import { RollingNumber } from "@/components/rolling-number";
 import { TimeScale } from "@/components/time-scale";
-import type { LinkLifetime } from "@/lib/share-links";
-import { formatTimeLeft, LIFETIMES } from "@/lib/time-left";
+import { PRESETS } from "@/lib/lifetimes";
+import { formatTimeLeft } from "@/lib/time-left";
 
 const MARKS = 120;
 const SECOND_MS = 1000;
@@ -15,21 +15,18 @@ const MINUTE_MS = 60 * SECOND_MS;
 const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
 
-/** The two units worth showing for each lifetime. */
-const UNITS: Record<LinkLifetime, [Unit, Unit]> = {
-  "1h": [
-    { name: "minutes", ms: MINUTE_MS },
-    { name: "seconds", ms: SECOND_MS },
-  ],
-  "24h": [
-    { name: "hours", ms: HOUR_MS },
-    { name: "minutes", ms: MINUTE_MS },
-  ],
-  "7d": [
-    { name: "days", ms: DAY_MS },
-    { name: "hours", ms: HOUR_MS },
-  ],
-};
+const UNITS: Unit[] = [
+  { name: "days", ms: DAY_MS },
+  { name: "hours", ms: HOUR_MS },
+  { name: "minutes", ms: MINUTE_MS },
+  { name: "seconds", ms: SECOND_MS },
+];
+
+/** The two units worth showing for a lifetime: a 24 hour link counts in hours. */
+function getUnits(ms: number): Unit[] {
+  const first = UNITS.findIndex((unit) => ms > unit.ms);
+  return UNITS.slice(first, first + 2);
+}
 
 interface Unit {
   name: string;
@@ -39,17 +36,17 @@ interface Unit {
 /** A working example: pick a lifetime, move the time, see what a visitor sees. */
 export function Demo() {
   const sliderId = useId();
-  const [lifetime, setLifetime] = useState<LinkLifetime>("24h");
+  const [lifetime, setLifetime] = useState<number>(PRESETS[1].minutes);
   const [marksLeft, setMarksLeft] = useState(92);
   const [isOff, setIsOff] = useState(false);
 
-  const { ms } = LIFETIMES.find(({ value }) => value === lifetime)!;
+  const ms = lifetime * MINUTE_MS;
   const shareLeft = isOff ? 0 : marksLeft / MARKS;
   const msLeft = Math.round(ms * shareLeft);
   const works = msLeft > 0;
-  const [large, small] = UNITS[lifetime];
+  const [large, small] = getUnits(ms);
 
-  function restart(next: LinkLifetime) {
+  function restart(next: number) {
     setLifetime(next);
     setMarksLeft(MARKS);
     setIsOff(false);
