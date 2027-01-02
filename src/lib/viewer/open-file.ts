@@ -22,7 +22,14 @@ export async function openFile(linkUrl: string, name: string): Promise<Opened | 
   const body = await answer.arrayBuffer();
   // Only view-only links have a key, because only their copies are encrypted.
   const bytes = key ? await unseal(body, key) : new Uint8Array(body);
-  return { file: await readPages(name, bytes), endsAt, mark };
+  const file = await readPages(name, bytes);
+  // Draws the first page small, so its fonts and images are ready when it shows.
+  const [first] = file.pages;
+  const rehearsal = document.createElement("canvas");
+  rehearsal.width = 200;
+  rehearsal.height = Math.round((200 * first.height) / first.width);
+  await first.draw(rehearsal);
+  return { file, endsAt, mark };
 }
 
 export async function isStillLive(linkUrl: string): Promise<boolean> {

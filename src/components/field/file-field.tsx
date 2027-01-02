@@ -29,7 +29,7 @@ export function FileField({
       broken: isGone ? 1 : 0,
       center: [width / 2, height / 2] as [number, number],
       size: isGone
-        ? Math.min(height * 0.95, width * 0.9)
+        ? Math.min(height * 0.95, width * 0.74)
         : Math.min(height * 0.8, width * 0.9),
       yaw: isGone ? 0.1 : -0.38,
       sway: isGone ? 0.28 : 0.06,
@@ -50,7 +50,7 @@ export function BrokenLinkField({ className }: { className?: string }) {
       spent: 0,
       broken: 1,
       center: [width / 2, height / 2] as [number, number],
-      size: Math.min(height * 0.95, width * 0.9),
+      size: Math.min(height * 0.95, width * 0.74),
       yaw: 0.1,
       sway: 0.28,
     }),

@@ -576,10 +576,70 @@
     background: var(--color-night);
     color: var(--color-ivory);
 
+  }
+
+  .viewer-root[data-view-only="true"] {
     @media print {
-      &[data-view-only="true"] {
-        display: none;
+      display: none;
+    }
+  }
+
+  /*
+   * Draws the pages while they are in pieces. It sits above the header, so dust
+   * can drift over it, and because Chrome trims a canvas that is covered.
+   */
+  .viewer-dust {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* Each page waits for its picture, then the dust for its turn. */
+  .viewer-page canvas:not([data-ready]),
+  .viewer-root[data-dust="true"] .viewer-page canvas {
+    opacity: 0;
+  }
+
+  .viewer-gone {
+    & .title,
+    & .title + p {
+      animation: card-in 1200ms var(--ease-out-strong) 900ms backwards;
+    }
+  }
+
+  .viewer-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    margin-left: -0.75rem;
+    padding-inline: 0.75rem 0.9rem;
+    border-radius: 8px;
+    font-weight: 550;
+    transition: background-color 180ms;
+
+    & svg {
+      transition: translate 300ms var(--ease-out-strong);
+    }
+
+    &:hover {
+      background: #2a2824;
+
+      & svg {
+        translate: -3px 0;
       }
+    }
+  }
+
+  .viewer-bar {
+    animation: fade-in 600ms ease-out;
+    transition: opacity 500ms;
+
+    &[data-ending="true"] {
+      opacity: 0;
     }
   }
 
@@ -596,13 +656,18 @@
       gap: 0.25rem 1.25rem;
       padding-block: 0.4rem 0.8rem;
 
+      & h1 {
+        margin-right: auto;
+      }
+
       @media (width < 40rem) {
         & h1 {
+          order: 1;
           flex-basis: 100%;
         }
 
         & p {
-          margin-right: auto;
+          margin-left: auto;
         }
       }
 
@@ -636,7 +701,6 @@
     position: relative;
     width: 100%;
 
-    /* Dust can drift a little past the edge of the page. */
     & canvas {
       display: block;
       width: 100%;
