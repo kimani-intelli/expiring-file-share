@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { DarkHeader } from "@/components/dark-header";
 import { BackIcon, DownloadIcon } from "@/components/icons";
 import { formatClock } from "@/lib/clock";
 import { getEnd, getFallMs } from "@/lib/viewer/fall";
@@ -20,6 +19,8 @@ export function FileViewer({
   isViewOnly,
   opened,
   from,
+  isShown,
+  onStart,
   onClose,
 }: {
   name: string;
@@ -29,6 +30,9 @@ export function FileViewer({
   opened: Opened;
   /** Where the picture of a page was, before the file opened. */
   from: DOMRect | null;
+  /** False until the file is ready. Until then the cover is still there. */
+  isShown: boolean;
+  onStart: () => void;
   onClose: () => void;
 }) {
   const { file, endsAt, mark } = opened;
@@ -54,7 +58,7 @@ export function FileViewer({
     };
   }, [endsAt, isViewOnly, lifetimeMs]);
 
-  const { showPage, freeze } = useDust({ rootRef, canvasRef: dustRef, getEnding, from });
+  const { showPage, freeze } = useDust({ rootRef, canvasRef: dustRef, getEnding, from, onStart });
 
   useEffect(() => {
     if (isGone) return;
@@ -62,6 +66,7 @@ export function FileViewer({
       setMsLeft(turnedOffAt.current === null ? endsAt - performance.now() : 0);
       if (performance.now() < getEnd(getEnding())) return;
       freeze();
+      onStart();
       setIsGone(true);
       // Tells the server too, so it destroys a view-only copy right away.
       void isStillLive(linkUrl);
@@ -77,12 +82,11 @@ export function FileViewer({
       clearInterval(check);
       document.removeEventListener("visibilitychange", look);
     };
-  }, [endsAt, freeze, getEnding, isGone, linkUrl]);
+  }, [endsAt, freeze, getEnding, isGone, linkUrl, onStart]);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-    headingRef.current?.focus({ preventScroll: true });
-  }, []);
+    if (isShown) headingRef.current?.focus({ preventScroll: true });
+  }, [isShown]);
 
   useEffect(() => {
     const leave = (event: KeyboardEvent) => {
@@ -103,7 +107,12 @@ export function FileViewer({
   }, [file]);
 
   return (
-    <div ref={rootRef} className="viewer-root" data-view-only={isViewOnly}>
+    <div
+      ref={rootRef}
+      className="viewer-root"
+      data-view-only={isViewOnly}
+      data-waiting={!isShown}
+    >
       {isGone ? (
         <div className="viewer-gone">
           {isViewOnly ? (
@@ -117,7 +126,6 @@ export function FileViewer({
         </div>
       ) : (
         <div className="viewer starts-dark">
-          <DarkHeader />
           <div className="viewer-bar" data-ending={msLeft <= 0}>
             <div className="wrap">
               <button type="button" onClick={onClose} className="viewer-back">
