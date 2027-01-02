@@ -2,59 +2,71 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DarkHeader } from "@/components/dark-header";
-import { DownloadIcon } from "@/components/icons";
+import { BackIcon, DownloadIcon } from "@/components/icons";
 import { formatClock } from "@/lib/clock";
+import { getEnd, getFallMs } from "@/lib/viewer/fall";
 import { isStillLive, type Opened } from "@/lib/viewer/open-file";
-import { getWear } from "@/lib/viewer/wear";
+import { LinkGone } from "./link-gone";
+import { useDust } from "./use-dust";
 import { ViewerPage } from "./viewer-page";
 
 const CHECK_MS = 10_000;
-/** How long a view-only file takes to fall apart when its link is turned off. */
-const COLLAPSE_MS = 1800;
 
-/** Shows a shared file until it is closed, or until its link ends. */
+/** Shows a shared file until the visitor goes back, or until its link ends. */
 export function FileViewer({
   name,
   linkUrl,
   lifetimeMs,
   isViewOnly,
   opened,
+  from,
   onClose,
-  onEnd,
 }: {
   name: string;
   linkUrl: string;
   lifetimeMs: number;
   isViewOnly: boolean;
   opened: Opened;
+  /** Where the picture of a page was, before the file opened. */
+  from: DOMRect | null;
   onClose: () => void;
-  onEnd: () => void;
 }) {
   const { file, endsAt, mark } = opened;
+  const rootRef = useRef<HTMLDivElement>(null);
+  const dustRef = useRef<HTMLCanvasElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const [msLeft, setMsLeft] = useState(() => endsAt - performance.now());
   const turnedOffAt = useRef<number | null>(null);
+  const [msLeft, setMsLeft] = useState(() => endsAt - performance.now());
+  const [isGone, setIsGone] = useState(false);
 
-  const readWear = useCallback(() => {
-    // The visitor can keep an ordinary file, so there is no point destroying it.
-    if (!isViewOnly) return 0;
-    const now = performance.now();
-    const spent = getWear(endsAt - now, lifetimeMs);
-    const collapsed =
-      turnedOffAt.current === null ? 0 : (now - turnedOffAt.current) / COLLAPSE_MS;
-    return Math.min(1, Math.max(spent, collapsed));
+  const getEnding = useCallback(() => {
+    // A view-only file is gone when its time is. Any other only leaves the page,
+    // because the visitor may have a copy, so it goes all at once.
+    if (isViewOnly) {
+      const fallMs = getFallMs(lifetimeMs);
+      return { fallsAt: endsAt - fallMs, fallMs, dropsAt: turnedOffAt.current };
+    }
+    const hasEnded = performance.now() >= endsAt;
+    return {
+      fallsAt: Infinity,
+      fallMs: 0,
+      dropsAt: turnedOffAt.current ?? (hasEnded ? endsAt : null),
+    };
   }, [endsAt, isViewOnly, lifetimeMs]);
 
+  const { showPage, freeze } = useDust({ rootRef, canvasRef: dustRef, getEnding, from });
+
   useEffect(() => {
-    const hasEnded = () =>
-      isViewOnly
-        ? readWear() >= 1
-        : turnedOffAt.current !== null || performance.now() >= endsAt;
+    if (isGone) return;
     const look = () => {
       setMsLeft(turnedOffAt.current === null ? endsAt - performance.now() : 0);
-      if (hasEnded()) onEnd();
+      if (performance.now() < getEnd(getEnding())) return;
+      freeze();
+      setIsGone(true);
+      // Tells the server too, so it destroys a view-only copy right away.
+      void isStillLive(linkUrl);
     };
-    const clock = setInterval(look, 200);
+    const clock = setInterval(look, 100);
     const check = setInterval(async () => {
       if (!(await isStillLive(linkUrl))) turnedOffAt.current ??= performance.now();
     }, CHECK_MS);
@@ -65,12 +77,21 @@ export function FileViewer({
       clearInterval(check);
       document.removeEventListener("visibilitychange", look);
     };
-  }, [endsAt, isViewOnly, linkUrl, onEnd, readWear]);
+  }, [endsAt, freeze, getEnding, isGone, linkUrl]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
     headingRef.current?.focus({ preventScroll: true });
   }, []);
+
+  useEffect(() => {
+    const leave = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    if (isGone) return;
+    window.addEventListener("keydown", leave);
+    return () => window.removeEventListener("keydown", leave);
+  }, [isGone, onClose]);
 
   // React runs effects twice in development, so this waits to see if it is real.
   const closing = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -82,51 +103,68 @@ export function FileViewer({
   }, [file]);
 
   return (
-    <div className="viewer starts-dark" data-view-only={isViewOnly}>
-      <DarkHeader />
-      <div className="viewer-bar">
-        <div className="wrap">
-          <h1
-            ref={headingRef}
-            tabIndex={-1}
-            className="mr-auto min-w-0 truncate text-lg font-semibold outline-none"
-          >
-            {name}
-          </h1>
-          <p className="viewer-clock" role="timer" data-ending={msLeft < 30_000}>
-            <span className="sr-only">
-              {isViewOnly ? "Self-destructs in " : "The link ends in "}
-            </span>
-            {formatClock(msLeft)}
-          </p>
-          {!isViewOnly && (
-            <a
-              href={`${linkUrl}/download`}
-              aria-label={`Download ${name}`}
-              className="btn btn-ivory btn-small"
-            >
-              <DownloadIcon />
-              <span className="max-sm:hidden">Download</span>
-            </a>
+    <div ref={rootRef} className="viewer-root" data-view-only={isViewOnly}>
+      {isGone ? (
+        <div className="viewer-gone">
+          {isViewOnly ? (
+            <LinkGone title="This file destroyed itself.">
+              Its time ran out or its owner turned it off. The copy behind this link can’t be
+              opened again.
+            </LinkGone>
+          ) : (
+            <LinkGone />
           )}
-          <button type="button" onClick={onClose} className="btn btn-night btn-small">
-            Close
-          </button>
         </div>
-      </div>
-      <div className="wrap">
-        <div className="viewer-pages">
-          {file.pages.map((page, index) => (
-            <ViewerPage
-              key={index}
-              page={page}
-              mark={mark}
-              label={file.pages.length > 1 ? `${name}, page ${index + 1}` : name}
-              getWear={readWear}
-            />
-          ))}
+      ) : (
+        <div className="viewer starts-dark">
+          <DarkHeader />
+          <div className="viewer-bar" data-ending={msLeft <= 0}>
+            <div className="wrap">
+              <button type="button" onClick={onClose} className="viewer-back">
+                <BackIcon />
+                Back
+              </button>
+              <h1
+                ref={headingRef}
+                tabIndex={-1}
+                className="min-w-0 truncate text-lg font-semibold outline-none"
+              >
+                {name}
+              </h1>
+              <p className="viewer-clock" role="timer" data-ending={msLeft < 30_000}>
+                <span className="sr-only">
+                  {isViewOnly ? "Self-destructs in " : "The link ends in "}
+                </span>
+                {formatClock(msLeft)}
+              </p>
+              {!isViewOnly && (
+                <a
+                  href={`${linkUrl}/download`}
+                  aria-label={`Download ${name}`}
+                  className="btn btn-ivory btn-small"
+                >
+                  <DownloadIcon />
+                  <span className="max-sm:hidden">Download</span>
+                </a>
+              )}
+            </div>
+          </div>
+          <div className="wrap">
+            <div className="viewer-pages">
+              {file.pages.map((page, index) => (
+                <ViewerPage
+                  key={index}
+                  page={page}
+                  mark={mark}
+                  label={file.pages.length > 1 ? `${name}, page ${index + 1}` : name}
+                  onNear={showPage}
+                />
+              ))}
+            </div>
+          </div>
         </div>
-      </div>
+      )}
+      <canvas ref={dustRef} aria-hidden="true" className="viewer-dust" />
     </div>
   );
 }

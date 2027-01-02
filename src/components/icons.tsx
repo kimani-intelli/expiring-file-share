@@ -25,6 +25,12 @@ export const UploadIcon = () => (
   </Icon>
 );
 
+export const BackIcon = () => (
+  <Icon>
+    <path d="M16 10H4M9 4.5L3.5 10L9 15.5" />
+  </Icon>
+);
+
 export const DownloadIcon = () => (
   <Icon>
     <path d="M10 3v10M5.5 8.5L10 13l4.5-4.5M3 13v4h14v-4" />
