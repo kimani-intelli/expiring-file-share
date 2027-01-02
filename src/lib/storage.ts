@@ -1,7 +1,9 @@
 import {
   DeleteObjectCommand,
+  DeleteObjectsCommand,
   GetObjectCommand,
   HeadObjectCommand,
+  ListObjectsV2Command,
   NotFound,
   S3Client,
 } from "@aws-sdk/client-s3";
@@ -83,6 +85,29 @@ export async function removeStoredFile(path: string): Promise<void> {
   await getClient().send(
     new DeleteObjectCommand({ Bucket: requireEnv("BUCKET"), Key: path }),
   );
+}
+
+/** Includes uploads that were never finished, which the database may not know about. */
+export async function removeAllStoredFiles(userId: string): Promise<void> {
+  const Bucket = requireEnv("BUCKET");
+  // The slash matters: without it, "user_1" would also match "user_10".
+  const Prefix = getStoragePath(userId, "");
+
+  let ContinuationToken: string | undefined;
+  do {
+    const page = await getClient().send(
+      new ListObjectsV2Command({ Bucket, Prefix, ContinuationToken }),
+    );
+    const Objects = (page.Contents ?? []).map(({ Key }) => ({ Key }));
+    if (Objects.length > 0) {
+      const { Errors } = await getClient().send(
+        new DeleteObjectsCommand({ Bucket, Delete: { Objects, Quiet: true } }),
+      );
+      // The bucket reports failed deletes here instead of throwing.
+      if (Errors?.length) throw new Error(`Could not delete ${Errors.length} stored files.`);
+    }
+    ContinuationToken = page.NextContinuationToken;
+  } while (ContinuationToken);
 }
 
 /** Always downloads, never opens in the browser. Supports non-English names. */
