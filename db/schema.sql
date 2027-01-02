@@ -28,6 +28,15 @@ create table if not exists share_links (
 
 create index if not exists share_links_file_id_idx on share_links (file_id);
 
+-- A view-only link has its own encrypted copy of the file. Without the key the
+-- copy is unreadable, so clearing the key destroys it.
+alter table share_links add column if not exists is_view_only boolean not null default false;
+alter table share_links add column if not exists copy_path text;
+alter table share_links add column if not exists copy_key text;
+
+create index if not exists share_links_copy_path_idx
+  on share_links (expires_at) where copy_path is not null;
+
 -- Space set aside for uploads that have started but are not in files yet.
 -- Without this, someone could start many uploads at once and pass the limit.
 create table if not exists uploads (

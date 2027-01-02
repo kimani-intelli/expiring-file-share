@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { after } from "next/server";
 import { auth } from "@clerk/nextjs/server";
+import { destroyEndedCopies } from "@/lib/copies";
 import { db } from "@/lib/db";
 import { listFiles } from "@/lib/files";
 import { listActiveLinks } from "@/lib/links";
@@ -10,6 +12,7 @@ export const metadata: Metadata = { title: "My files | Expiring File Share" };
 
 export default async function FilesPage() {
   const { userId } = await auth.protect();
+  after(destroyEndedCopies);
   const [files, links, storageUsed] = await Promise.all([
     listFiles(db, userId),
     listActiveLinks(db, userId),

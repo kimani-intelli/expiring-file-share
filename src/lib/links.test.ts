@@ -2,7 +2,15 @@ import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { deleteFile, saveFile } from "./files";
-import { createLink, findSharedFile, listActiveLinks, revokeLink } from "./links";
+import {
+  createLink,
+  destroyEndedKeys,
+  findSharedFile,
+  forgetCopy,
+  listActiveLinks,
+  listCopyPaths,
+  revokeLink,
+} from "./links";
 
 const db = new PGlite();
 const owner = "user_owner";
@@ -75,5 +83,51 @@ describe("findSharedFile", () => {
   it("stops working once the file is deleted", async () => {
     await deleteFile(db, owner, fileId);
     expect(await findSharedFile(db, "active")).toBeNull();
+  });
+});
+
+describe("view-only links", () => {
+  const copy = { path: `${owner}/copy`, key: "secret" };
+  const makeSealed = (hours: number) =>
+    createLink(db, owner, { fileId, token: "sealed", expiresAt: hoursFromNow(hours), copy });
+
+  it("keep the key while the link is live", async () => {
+    await makeSealed(1);
+
+    expect(await destroyEndedKeys(db)).toEqual([]);
+    expect(await findSharedFile(db, "sealed")).toMatchObject({ isViewOnly: true, copy });
+    expect(await findSharedFile(db, "active")).toMatchObject({ isViewOnly: false, copy: null });
+  });
+
+  it("lose the key once the link expires", async () => {
+    await makeSealed(-1);
+
+    expect(await destroyEndedKeys(db)).toMatchObject([{ path: copy.path }]);
+    expect(await findSharedFile(db, "sealed")).toMatchObject({ copy: null });
+  });
+
+  it("lose the key once the link is turned off", async () => {
+    await makeSealed(1);
+    const link = (await listActiveLinks(db, owner)).find(({ isViewOnly }) => isViewOnly)!;
+    await revokeLink(db, owner, link.id);
+
+    expect(await destroyEndedKeys(db)).toHaveLength(1);
+    expect(await findSharedFile(db, "sealed")).toMatchObject({ copy: null });
+  });
+
+  it("offer the copy again until it is deleted from the bucket", async () => {
+    await makeSealed(-1);
+    const [ended] = await destroyEndedKeys(db);
+    expect(await destroyEndedKeys(db)).toEqual([ended]);
+
+    await forgetCopy(db, ended.linkId);
+    expect(await destroyEndedKeys(db)).toEqual([]);
+  });
+
+  it("only list their copies for the file's owner", async () => {
+    await makeSealed(1);
+
+    expect(await listCopyPaths(db, owner, fileId)).toEqual([copy.path]);
+    expect(await listCopyPaths(db, "user_other", fileId)).toEqual([]);
   });
 });

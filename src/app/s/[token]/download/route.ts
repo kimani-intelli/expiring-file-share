@@ -9,12 +9,13 @@ export async function GET(
 ) {
   const { token } = await params;
   const file = await openSharedFile(token);
+  const canDownload = file !== null && !file.isViewOnly;
 
   return new Response(null, {
     status: 302,
     headers: {
-      // An unavailable link goes back to its page, which explains the problem.
-      Location: file
+      // Any other link goes back to its page, which shows what it allows.
+      Location: canDownload
         ? await createDownloadUrl(file.storagePath, file.name)
         : routes.shared(encodeURIComponent(token)),
       "Cache-Control": "no-store",

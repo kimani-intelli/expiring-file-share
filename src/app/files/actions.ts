@@ -4,10 +4,11 @@ import { randomUUID } from "node:crypto";
 import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { db, withTransaction } from "@/lib/db";
-import { checkFile } from "@/lib/file-rules";
+import { destroyEndedCopies, makeCopy } from "@/lib/copies";
+import { canView, checkFile } from "@/lib/file-rules";
 import { deleteFile, getFile, isUuid, saveFile } from "@/lib/files";
 import { getExpiry, isLifetime } from "@/lib/lifetimes";
-import { createLink, revokeLink } from "@/lib/links";
+import { createLink, listActiveLinks, listCopyPaths, revokeLink } from "@/lib/links";
 import { routes } from "@/lib/routes";
 import { createLinkToken } from "@/lib/share-links";
 import {
@@ -106,8 +107,9 @@ export async function removeFile(fileId: string): Promise<Result> {
 
   // If the bucket can't delete the file, the row comes back so the user can retry.
   const removed = await withTransaction(async (tx) => {
+    const copies = await listCopyPaths(tx, userId, fileId);
     const storagePath = await deleteFile(tx, userId, fileId);
-    if (storagePath) await removeStoredFile(storagePath);
+    if (storagePath) await Promise.all([storagePath, ...copies].map(removeStoredFile));
     return storagePath !== null;
   });
 
@@ -118,6 +120,8 @@ export async function removeFile(fileId: string): Promise<Result> {
 export async function shareFile(input: {
   fileId: string;
   minutes: number;
+  /** The visitor can look at the file but not download it. */
+  isViewOnly?: boolean;
 }): Promise<Result<{ token: string }>> {
   const { userId } = await auth.protect();
   if (!isLifetime(input?.minutes)) {
@@ -125,12 +129,26 @@ export async function shareFile(input: {
   }
 
   const token = createLinkToken();
-  const created = await createLink(db, userId, {
-    fileId: input.fileId,
-    token,
-    expiresAt: getExpiry(input.minutes, new Date()),
-  });
-  if (!created) return { ok: false, error: "File not found." };
+  if (input.isViewOnly) {
+    const file = await getFile(db, userId, input.fileId);
+    if (!file) return { ok: false, error: "File not found." };
+    if (!canView(file.name)) {
+      return { ok: false, error: "Only images, PDFs and text can self-destruct." };
+    }
+    // Each one stores another copy, so a file can only have one at a time.
+    const links = await listActiveLinks(db, userId);
+    if (links.some((link) => link.isViewOnly && link.fileId === file.id)) {
+      return { ok: false, error: "This file already has a link like that." };
+    }
+    await makeCopy(userId, file, { token, minutes: input.minutes });
+  } else {
+    const created = await createLink(db, userId, {
+      fileId: input.fileId,
+      token,
+      expiresAt: getExpiry(input.minutes, new Date()),
+    });
+    if (!created) return { ok: false, error: "File not found." };
+  }
 
   revalidatePath(routes.files);
   return { ok: true, token };
@@ -139,6 +157,7 @@ export async function shareFile(input: {
 export async function turnOffLink(linkId: string): Promise<Result> {
   const { userId } = await auth.protect();
   const turnedOff = await revokeLink(db, userId, linkId);
+  if (turnedOff) await destroyEndedCopies();
   revalidatePath(routes.files);
   return turnedOff ? { ok: true } : { ok: false, error: "Link not found." };
 }
