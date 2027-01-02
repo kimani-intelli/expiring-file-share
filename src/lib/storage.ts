@@ -82,8 +82,8 @@ export function createDownloadUrl(path: string, fileName: string): Promise<strin
   );
 }
 
-/** A short-lived address for an encrypted copy. It is no use without the key. */
-export function createCopyUrl(path: string): Promise<string> {
+/** A short-lived address for the viewer, which draws the file on the page. */
+export function createViewUrl(path: string): Promise<string> {
   return getSignedUrl(
     getClient(),
     new GetObjectCommand({ Bucket: requireEnv("BUCKET"), Key: path }),

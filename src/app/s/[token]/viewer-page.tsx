@@ -10,17 +10,18 @@ const TRAIL = 0.16;
 const MAX_PIXELS_WIDE = 1800;
 
 /**
- * One page of a view-only file, drawn as a picture. `getWear` says how far it has
- * fallen apart, and is asked on every frame once that has started.
+ * One page of a file, drawn as a picture. `getWear` says how far it has fallen
+ * apart, and is asked on every frame once that has started.
  */
-export function SealedPage({
+export function ViewerPage({
   page,
   mark,
   label,
   getWear,
 }: {
   page: Page;
-  mark: string;
+  /** Only view-only files have one. */
+  mark: string | null;
   label: string;
   getWear: () => number;
 }) {
@@ -45,7 +46,7 @@ export function SealedPage({
       source.height = Math.round((source.width * page.height) / page.width);
       await page.draw(source);
       if (isStopped) return;
-      drawMark(source, mark);
+      if (mark) drawMark(source, mark);
       dust = createDust(source, (GRAIN * source.width) / canvas.clientWidth);
       canvas.width = source.width;
       canvas.height = source.height;
@@ -93,13 +94,13 @@ export function SealedPage({
   }, [page, mark, getWear]);
 
   return (
-    <div className="sealed-page" style={{ maxWidth: page.width }}>
+    <div className="viewer-page" style={{ maxWidth: page.width }}>
       <canvas
         ref={canvasRef}
         role="img"
         aria-label={label}
         style={{ aspectRatio: `${page.width} / ${page.height}` }}
-        onContextMenu={(event) => event.preventDefault()}
+        onContextMenu={(event) => mark && event.preventDefault()}
       />
       {text && <p className="sr-only">{text}</p>}
     </div>

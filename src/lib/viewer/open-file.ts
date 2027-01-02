@@ -5,21 +5,23 @@ export interface Opened {
   file: OpenFile;
   /** When the time runs out, on the clock that `performance.now()` uses. */
   endsAt: number;
-  /** Drawn faintly over the file, so a screenshot can be traced to its link. */
-  mark: string;
+  /** Drawn faintly over view-only files, so a screenshot can be traced. */
+  mark: string | null;
 }
 
 /** Returns null if the link has ended. Throws if something went wrong. */
-export async function openCopy(linkUrl: string, name: string): Promise<Opened | null> {
+export async function openFile(linkUrl: string, name: string): Promise<Opened | null> {
   const lease = await fetch(`${linkUrl}/view`, { method: "POST", cache: "no-store" });
   if (lease.status === 404) return null;
-  if (!lease.ok) throw new Error("The file could not be unlocked.");
+  if (!lease.ok) throw new Error("The link could not be checked.");
   const { url, key, msLeft, mark } = await lease.json();
   const endsAt = performance.now() + msLeft;
 
-  const copy = await fetch(url, { cache: "no-store", referrerPolicy: "no-referrer" });
-  if (!copy.ok) throw new Error("The file could not be loaded.");
-  const bytes = await unseal(await copy.arrayBuffer(), key);
+  const answer = await fetch(url, { cache: "no-store", referrerPolicy: "no-referrer" });
+  if (!answer.ok) throw new Error("The file could not be loaded.");
+  const body = await answer.arrayBuffer();
+  // Only view-only links have a key, because only their copies are encrypted.
+  const bytes = key ? await unseal(body, key) : new Uint8Array(body);
   return { file: await readPages(name, bytes), endsAt, mark };
 }
 

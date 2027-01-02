@@ -1,6 +1,6 @@
 # Expiring File Share
 
-Upload a private file and share it with a link that expires when you choose, from 1 minute to 7 days. Whoever has the link can download the file without an account until then. Images, PDFs and text files can also be shared as view only, and destroy themselves when the time is up.
+Upload a private file and share it with a link that expires when you choose, from 1 minute to 7 days. Whoever has the link can download the file without an account until then. Images, PDFs and text files can be viewed on the page first. They can also be shared as view only, and destroy themselves when the time is up.
 
 Live at [share.kimanimcleish.com](https://share.kimanimcleish.com).
 

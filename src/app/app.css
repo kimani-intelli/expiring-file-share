@@ -568,8 +568,8 @@
     }
   }
 
-  /* A view-only file, open on the page. */
-  .sealed {
+  /* A shared file, open on the page. */
+  .viewer {
     min-height: 100svh;
     margin-top: -4.5rem;
     padding-block: 4.5rem 5rem;
@@ -577,11 +577,13 @@
     color: var(--color-ivory);
 
     @media print {
-      display: none;
+      &[data-view-only="true"] {
+        display: none;
+      }
     }
   }
 
-  .sealed-bar {
+  .viewer-bar {
     position: sticky;
     top: 4.5rem;
     z-index: 5;
@@ -589,14 +591,28 @@
 
     & > div {
       display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 1.5rem;
-      padding-block: 0.5rem 0.9rem;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem 1.25rem;
+      padding-block: 0.4rem 0.8rem;
+
+      @media (width < 40rem) {
+        & h1 {
+          flex-basis: 100%;
+        }
+
+        & p {
+          margin-right: auto;
+        }
+      }
+
+      @media (width >= 40rem) {
+        flex-wrap: nowrap;
+      }
     }
   }
 
-  .sealed-clock {
+  .viewer-clock {
     flex: none;
     font-size: 1.5rem;
     font-weight: 560;
@@ -608,7 +624,7 @@
     }
   }
 
-  .sealed-pages {
+  .viewer-pages {
     display: grid;
     justify-items: center;
     gap: 1.25rem;
@@ -616,7 +632,7 @@
     margin-inline: auto;
   }
 
-  .sealed-page {
+  .viewer-page {
     position: relative;
     width: 100%;
 

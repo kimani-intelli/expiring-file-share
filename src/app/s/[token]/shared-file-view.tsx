@@ -5,13 +5,13 @@ import { DarkHeader } from "@/components/dark-header";
 import { FileField } from "@/components/field/file-field";
 import { DownloadIcon } from "@/components/icons";
 import { TimeScale } from "@/components/time-scale";
-import { formatBytes } from "@/lib/file-rules";
+import { canView, formatBytes } from "@/lib/file-rules";
 import type { SharedFile } from "@/lib/links";
 import { formatTimeLeft, getShareLeft } from "@/lib/time-left";
 import { useNow } from "@/lib/use-now";
-import { isStillLive, openCopy, type Opened } from "@/lib/viewer/open-copy";
+import { isStillLive, openFile, type Opened } from "@/lib/viewer/open-file";
+import { FileViewer } from "./file-viewer";
 import { LinkGone } from "./link-gone";
-import { SealedFile } from "./sealed-file";
 
 const MARKS = 120;
 
@@ -29,10 +29,11 @@ export function SharedFileView({
 
   const [view, setView] = useState<"closed" | "opening" | "failed" | "gone">("closed");
   const [opened, setOpened] = useState<Opened | null>(null);
-  const destroy = useCallback(() => {
+  const close = useCallback(() => setOpened(null), []);
+  const end = useCallback(() => {
     setOpened(null);
     setView("gone");
-    // Tells the server too, so it destroys its copy right away.
+    // Tells the server too, so it destroys a view-only copy right away.
     void isStillLive(linkUrl);
   }, [linkUrl]);
 
@@ -40,6 +41,7 @@ export function SharedFileView({
   const shareLeft = now ? getShareLeft(file.createdAt, file.expiresAt, now) : 1;
 
   if (view === "gone") {
+    if (!file.isViewOnly) return <LinkGone />;
     return (
       <LinkGone title="This file destroyed itself.">
         Its time ran out or its owner turned it off. The copy behind this link can’t be opened
@@ -49,12 +51,14 @@ export function SharedFileView({
   }
   if (opened) {
     return (
-      <SealedFile
+      <FileViewer
         name={file.name}
         linkUrl={linkUrl}
         lifetimeMs={file.expiresAt.getTime() - file.createdAt.getTime()}
+        isViewOnly={file.isViewOnly}
         opened={opened}
-        onDestroyed={destroy}
+        onClose={close}
+        onEnd={end}
       />
     );
   }
@@ -72,9 +76,9 @@ export function SharedFileView({
   async function open() {
     setView("opening");
     try {
-      const copy = await openCopy(linkUrl, file.name);
-      if (copy) setOpened(copy);
-      setView(copy ? "closed" : "gone");
+      const ready = await openFile(linkUrl, file.name);
+      if (ready) setOpened(ready);
+      setView(ready ? "closed" : "gone");
     } catch (error) {
       console.error("The file was not opened:", error);
       setView("failed");
@@ -106,12 +110,30 @@ export function SharedFileView({
             </>
           ) : (
             <>
-              <a href={`${linkUrl}/download`} onClick={showSending} className="btn btn-ivory mt-8">
-                <DownloadIcon />
-                Download
-              </a>
-              <p className="mt-6 text-[0.9375rem] text-ivory-soft">
-                Only download files from people you trust.
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a
+                  href={`${linkUrl}/download`}
+                  onClick={showSending}
+                  className="btn btn-ivory"
+                >
+                  <DownloadIcon />
+                  Download
+                </a>
+                {canView(file.name) && (
+                  <button
+                    type="button"
+                    onClick={open}
+                    disabled={view === "opening"}
+                    className="btn btn-night"
+                  >
+                    {view === "opening" ? "Opening..." : "View it first"}
+                  </button>
+                )}
+              </div>
+              <p role="status" className="mt-6 text-[0.9375rem] text-ivory-soft">
+                {view === "failed"
+                  ? "It couldn’t be shown here. You can still download it."
+                  : "Only download files from people you trust."}
               </p>
             </>
           )}
